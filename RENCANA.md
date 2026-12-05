@@ -61,9 +61,9 @@ Langkah kecil:
 3. [x] Di branch `fitur-akun`: layar login tampilan diganti login sungguhan (daftar, masuk, keluar).
        Pengguna sudah membuat akun aslinya & berhasil masuk (uji lokal).
        Keputusan: pakai library Supabase dari CDN (versi dikunci 2.50.0). "Lupa password" ditunda.
-4. [ ] Sinkron data: tersimpan di server, tetap bisa dipakai offline, otomatis tersinkron saat online.
+4. [x] Sinkron data: tersimpan di server, tetap bisa dipakai offline, otomatis tersinkron saat online.
        Data yang sudah ada di browser dipindah ke akun saat pertama login.
-       ⏳ Kode selesai & lolos 7 skenario uji dengan server palsu. Tinggal uji dengan Supabase sungguhan + review pengguna.
+       Lolos 7 skenario uji dengan server palsu + uji tulis/baca ke Supabase sungguhan (akun pengguna, lalu dikosongkan lagi).
 5. [ ] Pengguna review → gabung ke `main` → online.
 6. [ ] Pindahkan data asli dari artifact claude.ai ke akun pengguna.
 7. [ ] Setelah stabil: artifact claude.ai tidak dipakai lagi untuk mencatat.
