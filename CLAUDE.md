@@ -50,7 +50,7 @@ Itu data uji coba, bukan data asli pengguna. Untuk menguji PWA/service worker pe
    pada data contoh yang sama. Kalau aturan XP memang sengaja diubah, jelaskan ke pengguna.
 5. Aplikasinya tetap satu file `index.html` (file PWA boleh jadi pelengkap). Jangan tambah dependensi luar kecuali pengguna setuju.
    Dependensi luar yang SUDAH disetujui: library Supabase `@supabase/supabase-js@2.50.0` dari jsDelivr (versi dikunci,
-   di-cache oleh `sw.js`). Kalau versinya diganti, ganti juga di `sw.js` tidak perlu (prefix sama), tapi naikkan `CACHE`.
+   di-cache oleh `sw.js`). Kalau versinya diganti: ubah `SB_LIB` di `index.html` dan naikkan nama `CACHE` di `sw.js`.
 
 ## Akun & database (Supabase)
 - Proyek Supabase: `mpdufowwscpkmsvrzgsr` (region Tokyo, paket gratis). Kunci di `index.html` adalah kunci
