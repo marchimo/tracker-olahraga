@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tracker Olahraga v2.1 — Level Up</title>
+<style>
+:root{--bg:#0e1218;--panel:#161c25;--panel2:#1c2430;--line:#283241;--ink:#e9eef5;--mute:#8d9aab;--acc:#4ade80;--acc2:#facc15;--hot:#fb923c;--base:#2a3442;--r:16px}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 20% -10%,#17251d 0,transparent 60%),var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+.app{max-width:1100px;margin:0 auto;padding:16px 14px 60px;display:grid;grid-template-columns:400px 1fr;gap:16px;align-items:start}
+@media(max-width:860px){.app{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.left{position:sticky;top:12px}
+@media(max-width:860px){.left{position:static}}
+h1{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:0 0 8px;font-weight:700}
+h2{font-size:15px;margin:0 0 10px;font-weight:700}
+.sub{color:var(--mute);font-size:13px}
+.row{display:flex;align-items:center;gap:8px}
+.between{justify-content:space-between}
+svg.body{width:100%;height:auto;display:block}
+.m{stroke:var(--panel);stroke-width:2;cursor:pointer;transition:fill .3s}
+.m:hover{filter:brightness(1.25)}
+.m.today{stroke:var(--acc2);stroke-width:2.5;animation:pulse 1.8s ease-in-out infinite}
+.m.sel{stroke:#fff;stroke-width:3;animation:none}
+.n{fill:#222b37;stroke:var(--panel);stroke-width:2}
+@keyframes pulse{50%{stroke-opacity:.35}}
+.lbl{fill:var(--mute);font-size:11px;letter-spacing:.1em;text-anchor:middle;font-weight:700}
+.legend{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 10px;font-size:12px;color:var(--mute)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.mlist{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mrow{background:var(--panel2);border:1px solid transparent;border-radius:10px;padding:6px 8px;cursor:pointer}
+.mrow.sel{border-color:var(--acc2)}
+.mrow .t{display:flex;justify-content:space-between;font-size:12px;font-weight:600}
+.mrow .t span:last-child{color:var(--acc)}
+.bar{height:6px;border-radius:99px;background:var(--base);overflow:hidden;margin-top:4px}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),#86efac);border-radius:99px;transition:width .4s}
+.bar.thick{height:12px;margin:8px 0 4px}
+.bar.gold>i{background:linear-gradient(90deg,var(--acc2),var(--hot))}
+.info{margin-top:10px;background:var(--panel2);border-radius:12px;padding:10px 12px;font-size:13px;min-height:44px}
+.hud{display:flex;align-items:center;gap:14px}
+.lv{width:64px;height:64px;border-radius:16px;background:linear-gradient(135deg,var(--acc),#16a34a);color:#06210f;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;flex:none;box-shadow:0 0 24px rgba(74,222,128,.25)}
+.lv small{font-size:10px;letter-spacing:.1em}
+.lv b{font-size:26px;line-height:1}
+.title{font-size:18px;font-weight:800}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chip{font-size:12px;font-weight:700;border-radius:99px;padding:4px 10px;background:var(--panel2);border:1px solid var(--line)}
+.chip.g{color:var(--acc)} .chip.y{color:var(--acc2)} .chip.o{color:var(--hot)}
+.right{display:flex;flex-direction:column;gap:14px;min-width:0}
+.datebar{display:flex;align-items:center;gap:8px}
+.datebar .t{flex:1;text-align:center}
+.datebar .t b{display:block;font-size:16px}
+.ib{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:10px;width:40px;height:40px;font-size:18px;cursor:pointer}
+.btn{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:10px;padding:8px 12px;font:inherit;font-weight:700;cursor:pointer}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#06210f}
+.q{display:flex;align-items:center;gap:12px;padding:10px 10px;border-radius:12px;background:var(--panel2);margin-bottom:6px;cursor:pointer;border:1px solid transparent;transition:border-color .2s,opacity .2s}
+.q:hover{border-color:var(--line)}
+.q input{width:22px;height:22px;accent-color:var(--acc);flex:none;cursor:pointer}
+.q .tx{flex:1;min-width:0}
+.q .tx div:first-child{font-weight:600}
+.q .tags{font-size:11px;color:var(--mute);margin-top:2px}
+.q .xp{font-size:12px;font-weight:800;color:var(--acc2);white-space:nowrap}
+.q.done{opacity:.6}
+.q.done .tx div:first-child{text-decoration:line-through}
+.big{font-size:48px;font-weight:800;text-align:center;line-height:1;margin:4px 0}
+.btns{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.btns .btn{padding:12px 0;font-size:16px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.wd{background:var(--panel2);border-radius:10px;padding:8px 4px;text-align:center;font-size:12px;cursor:pointer;border:1px solid transparent}
+.wd b{display:block;font-size:14px;margin-top:2px}
+.wd.cur{border-color:var(--acc2)}
+.wd.full{background:rgba(74,222,128,.18)}
+.wd.part{background:rgba(74,222,128,.08)}
+.toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--acc2);color:var(--acc2);font-weight:800;padding:8px 16px;border-radius:99px;z-index:30;pointer-events:none;white-space:nowrap;animation:pop 1.4s ease forwards}
+.toast.lvup{background:linear-gradient(135deg,var(--acc2),var(--hot));color:#2a1600;border:0;font-size:18px;padding:12px 22px}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,10px) scale(.9)}15%{opacity:1;transform:translate(-50%,0) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-14px)}}
+.status{font-size:11px;color:var(--mute)}
+.glasses{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0 6px}
+.glass{aspect-ratio:3/4;border:2px solid var(--line);border-top:0;border-radius:4px 4px 12px 12px;position:relative;overflow:hidden;cursor:pointer;background:var(--panel2)}
+.glass i{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(180deg,#7dd3fc,#38bdf8);transition:height .35s}
+.glass.on i{height:82%}
+.glass.on{border-color:#38bdf8}
+.wnum{font-size:30px;font-weight:800;text-align:center}
+.wnum small{font-size:14px;color:var(--mute);font-weight:600}
+.bar.water>i{background:linear-gradient(90deg,#38bdf8,#7dd3fc)}
+.wbtns{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:10px}
+.wbtns .btn{padding:12px 0}
+.stepin{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px}
+.stepin input{width:100%;font:inherit;font-size:18px;font-weight:700;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.stepin input:focus{outline:2px solid #a78bfa;outline-offset:0}
+.snum{font-size:30px;font-weight:800;text-align:center;margin-top:10px}
+.snum small{font-size:14px;color:var(--mute);font-weight:600}
+.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.tier{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:6px;text-align:center;font-size:12px;color:var(--mute)}
+.tier b{display:block;color:var(--ink);font-size:13px}
+.tier.on{border-color:#a78bfa;color:#c4b5fd}
+.bar.steps>i{background:linear-gradient(90deg,#a78bfa,#c4b5fd)}
+.btn.purple{background:#a78bfa;border-color:#a78bfa;color:#1e1035}
+.btn.blue{background:#38bdf8;border-color:#38bdf8;color:#04223a}
+/* ---- mading quest ---- */
+.board{background:linear-gradient(180deg,#221d14,#191a1f);border:1px solid #4a3d22}
+.board h2{color:#fcd34d}
+.wk{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin:10px 0 14px}
+.wkc{background:rgba(250,204,21,.07);border:1px dashed #7a6420;border-radius:12px;padding:10px 12px}
+.wkc.ok{border-style:solid;border-color:var(--acc2);background:rgba(250,204,21,.14)}
+.wkc .t{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:14px}
+.wkc .t span:last-child{color:var(--acc2);font-size:12px;white-space:nowrap}
+.bar.gold2>i{background:linear-gradient(90deg,var(--acc2),var(--hot))}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.card.on{border-color:var(--acc);background:rgba(74,222,128,.08)}
+.card .hd{display:flex;gap:10px;align-items:flex-start}
+.card .em{font-size:24px;line-height:1}
+.card .nm{font-weight:700;flex:1;min-width:0}
+.card .xp{font-size:12px;font-weight:800;color:var(--acc2);white-space:nowrap}
+.card .tags{font-size:11px;color:var(--mute)}
+.card label.chk{display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;font-size:13px}
+.card label.chk input{width:20px;height:20px;accent-color:var(--acc)}
+.cnt{display:grid;grid-template-columns:44px 1fr 44px;gap:6px;align-items:center}
+.cnt .btn{padding:8px 0}
+.cnt input{width:100%;min-width:0;text-align:center;font:inherit;font-size:17px;font-weight:800;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 4px}
+.cnt input:focus{outline:2px solid var(--acc2)}
+.cnt .u{grid-column:1/-1;text-align:center;font-size:11px;color:var(--mute);margin-top:-2px}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="panel left">
+    <div class="row between"><h1>Anatomi</h1><span class="status" id="status">Menyambungkan…</span></div>
+    <svg class="body" id="svg" viewBox="0 0 420 380" role="img" aria-label="Peta otot tubuh depan dan belakang"></svg>
+    <div class="legend">
+      <span><i style="background:var(--base)"></i>Belum dilatih</span>
+      <span><i style="background:var(--acc)"></i>Level tinggi</span>
+      <span><i style="background:transparent;border:2px solid var(--acc2)"></i>Dilatih hari ini</span>
+    </div>
+    <div class="mlist" id="mlist"></div>
+    <div class="info" id="info"><span class="sub">Ketuk otot di gambar untuk melihat detailnya.</span></div>
+  </aside>
+  <main class="right">
+    <section class="panel" id="hud"></section>
+    <section class="panel" id="day"></section>
+    <section class="panel board" id="board"></section>
+    <section class="panel" id="push"></section>
+    <section class="panel" id="week"></section>
+    <section class="panel" id="steps"></section>
+    <section class="panel" id="water"></section>
+  </main>
+</div>
+
+<script>
+"use strict";
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+function h(tag, attrs, ...kids){
+  const e = document.createElement(tag);
+  for (const [k,v] of Object.entries(attrs||{})){
+    if (k==='class') e.className = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (v===true) e.setAttribute(k,'');
+    else if (v!==false && v!=null) e.setAttribute(k,v);
+  }
+  for (const c of kids.flat()){ if (c==null||c===false) continue; e.append(c.nodeType ? c : document.createTextNode(String(c))); }
+  return e;
+}
+function sv(tag, attrs){ const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const [k,v] of Object.entries(attrs||{})) e.setAttribute(k,v); return e; }
+const pad = n => String(n).padStart(2,'0');
+const ymd = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y,m-1,d); };
+const addDays = (s,n) => { const d = parse(s); d.setDate(d.getDate()+n); return ymd(d); };
+const diffDays = (a,b) => Math.round((parse(b)-parse(a))/864e5);
+const DOWS = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+const MONTHS = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const TODAY = ymd(new Date());
+const longDate = s => { const d = parse(s); return DOWS[d.getDay()]+', '+d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear(); };
+const mondayOf = s => addDays(s, -((parse(s).getDay()+6)%7));
+
+/* ---------- game data ---------- */
+const MUSCLES = {
+  chest:'Dada', shoulders:'Bahu', biceps:'Bisep', triceps:'Trisep', forearms:'Lengan bawah', core:'Perut / core',
+  back:'Punggung', glutes:'Bokong', quads:'Paha depan', hamstrings:'Paha belakang', calves:'Betis', cardio:'Kardio'
+};
+const Q = {
+  pedal10:{t:'Pedal 10 menit',xp:20,m:['quads','calves','cardio']},
+  pedal15:{t:'Pedal santai 15 menit',xp:25,m:['quads','calves','cardio']},
+  pedal20:{t:'Pedal 20 menit',xp:30,m:['quads','calves','cardio']},
+  stretch:{t:'Peregangan 5–10 menit',xp:10,m:['core','back']},
+  sq:{t:'Goblet squat 9 kg (1 beban, 2 tangan di dada) — 3×10–12',xp:30,m:['quads','glutes','core']},
+  row:{t:'Row 1 tangan 9 kg — 3×10–12 tiap sisi',xp:30,m:['back','biceps','forearms']},
+  bridge:{t:'Glute bridge — 3×12–15',xp:20,m:['glutes','hamstrings']},
+  plank:{t:'Plank 20–30 detik ×3',xp:20,m:['core','shoulders']},
+  dead:{t:'Dead bug — 3×8 tiap sisi',xp:20,m:['core']},
+  rdl:{t:'Romanian deadlift 9 kg (1 beban, 2 tangan) — 3×10–12, turun pelan 3 detik',xp:30,m:['hamstrings','glutes','back']},
+  ohp:{t:'Overhead press 1 tangan 3 kg — 3×10–12 tiap sisi',xp:30,m:['shoulders','triceps']},
+  pull:{t:'Band pull-apart — 3×12–15',xp:20,m:['back','shoulders']},
+  lunge:{t:'Reverse lunge — 3×8 tiap sisi',xp:25,m:['quads','glutes']},
+  rope:{t:'Lompat tali: 30 dtk lompat, 60 dtk istirahat ×8',xp:35,m:['calves','cardio','shoulders']},
+  walk:{t:'Jalan 20 menit',xp:20,m:['quads','calves','cardio']},
+  move:{t:'Gerak 2–3 menit tiap jam saat duduk',xp:10,m:['cardio']}
+};
+const SCH = {
+  1:{n:'Puasa · ringan',fast:true,q:['pedal15','stretch']},
+  2:{n:'Full Body A',q:['sq','row','bridge','plank','pedal10']},
+  3:{n:'Pedal + core',q:['pedal20','plank','dead']},
+  4:{n:'Puasa · ringan',fast:true,q:['pedal15','stretch']},
+  5:{n:'Full Body B',q:['rdl','ohp','pull','lunge','dead','pedal10']},
+  6:{n:'Kardio',q:['rope','pedal10']},
+  0:{n:'Santai',q:['walk','stretch']}
+};
+/* Mading quest: opsional, di luar jadwal.
+   check = centang (disimpan di done[id], sama seperti handgrip lama)
+   count = isi angka (disimpan di extra[id]); XP = angka (maks cap) × per */
+const BOARD = [
+  {id:'grip',  e:'✊',t:'Handgrip',d:'3×15 tiap tangan',type:'check',xp:15,m:['forearms']},
+  {id:'plankc',e:'⏱️',t:'Plank 1 menit tanpa putus',d:'Satu kali, tahan selama mungkin',type:'check',xp:15,m:['core','shoulders']},
+  {id:'curl',  e:'💪',t:'Bicep curl 9 kg',d:'3×8–12 tiap tangan. Siku menempel di samping badan, angkat beban ke bahu, turunkan pelan.',type:'check',xp:20,m:['biceps','forearms']},
+  {id:'ohext', e:'🙆',t:'Overhead triceps extension 9 kg',d:'3×10–12. Pegang 1 beban dengan 2 tangan di belakang kepala, siku menghadap ke atas, luruskan lengan ke atas.',type:'check',xp:20,m:['triceps','shoulders']},
+  {id:'wallsit',e:'🧱',t:'Wall sit',d:'3×30–45 detik. Punggung menempel di dinding, paha sejajar lantai, lutut di atas pergelangan kaki.',type:'check',xp:20,m:['quads','glutes','core']},
+  {id:'gym',   e:'🏋️',t:'Sesi angkat beban lain',d:'Latihan beban di luar daftar ini, di rumah atau di gym',type:'check',xp:40,m:['chest','back','shoulders','quads']},
+  {id:'run',   e:'🏃',t:'Lari / jogging',type:'count',unit:'km',step:0.5,per:20,cap:10,km:true,m:['quads','calves','cardio']},
+  {id:'walkk', e:'🚶',t:'Jalan cepat sengaja',d:'Di luar hitungan langkah harian',type:'count',unit:'km',step:0.5,per:12,cap:8,km:true,m:['quads','calves','cardio']},
+  {id:'bike',  e:'🚴',t:'Sepeda di luar',type:'count',unit:'km',step:1,per:8,cap:30,km:true,m:['quads','calves','glutes','cardio']},
+  {id:'pedalx',e:'🦵',t:'Pedal statis tambahan',d:'Di atas jadwal harian',type:'count',unit:'menit',step:5,per:1,cap:45,m:['quads','calves','cardio']},
+  {id:'ropex', e:'🪢',t:'Lompat tali bebas',type:'count',unit:'menit',step:1,per:6,cap:15,m:['calves','cardio','shoulders']},
+  {id:'burpee',e:'💥',t:'Burpee',type:'count',unit:'rep',step:5,per:1,cap:50,m:['core','quads','chest','cardio']},
+  {id:'other', e:'⚽',t:'Olahraga lain',d:'Renang, futsal, badminton, dll.',type:'count',unit:'menit',step:5,per:1,cap:60,m:['cardio','quads']}
+];
+const WEEKLY = [
+  {id:'km',t:'🧭 Penjelajah 10 km',d:'Total lari + jalan cepat + sepeda minggu ini',goal:10,unit:'km',xp:60,m:['cardio','quads','calves']},
+  {id:'rajin',t:'📌 Rajin Mading',d:'Ada quest mading di 4 hari berbeda minggu ini',goal:4,unit:'hari',xp:40,m:['cardio']}
+];
+const PUSH = [[3,6],[3,8],[4,8],[4,10],[5,9],[5,10],[5,11],[5,12]];
+const PUSH_M = ['chest','triceps','shoulders','core'];
+const BONUS_TARGET = 20, BONUS_PERFECT = 50;
+const WATER_GLASS = 250, WATER_TARGET = 10, BONUS_WATER = 15;   // 10 gelas × 250 ml = 2,5 L
+// Langkah dari smartwatch = perkiraan. XP diberikan per tingkat, bukan per langkah.
+const STEP_TIERS = [[3000,5],[6000,15],[8000,25]];   // [minimal langkah, XP]
+const STEP_GOAL = 6000, STRIDE_M = 0.67;            // panjang langkah rata-rata ±67 cm
+const stepXP = n => { let x = 0; for (const [min,v] of STEP_TIERS) if ((n||0) >= min) x = v; return x; };
+const roundSteps = n => Math.round((n||0)/100)*100;
+const fmtNum = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const fmtDec = n => String(Math.round(n*10)/10).replace('.',',');
+const TITLES = [[1,'Pemula'],[3,'Rookie Rumahan'],[5,'Pejuang Pagi'],[8,'Atlet Rumahan'],[12,'Mesin Disiplin'],[16,'Legenda']];
+const mainQuests = date => [...SCH[parse(date).getDay()].q, 'move'];
+const countXP = (b,n) => Math.round(Math.min(n||0, b.cap)*b.per);
+const boardXP = (b,d) => b.type==='check' ? (d.done&&d.done[b.id] ? b.xp : 0) : countXP(b, d.extra&&d.extra[b.id]);
+const boardDone = (b,d) => !!d && (b.type==='check' ? !!(d.done&&d.done[b.id]) : (d.extra&&d.extra[b.id]>0));
+const boardActive = d => !!d && BOARD.some(b=>boardDone(b,d));
+
+/* level math */
+const xpForLevel = L => 50*L*(L-1);               // total XP untuk mencapai level L
+function levelOf(xp){ let L = 1; while (xpForLevel(L+1) <= xp) L++; return L; }
+const titleOf = L => TITLES.filter(t=>t[0]<=L).pop()[1];
+const mLevel = xp => Math.floor(Math.sqrt(xp/30));       // level otot
+const mNext = L => 30*(L+1)*(L+1);
+
+/* ---------- storage ---------- */
+const store = {mode:'local', ref:null};
+let LOG = {start:TODAY, days:{}};
+let dirty = false, saveTimer = null;
+function setStatus(t){ $('#status').textContent = t; }
+function lsGet(k){ try{ const v = localStorage.getItem('dt2:'+k); return v ? JSON.parse(v) : null; }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem('dt2:'+k, JSON.stringify(v)); }catch(e){} }
+const clone = x => JSON.parse(JSON.stringify(x));
+function withTimeout(p, ms){ return Promise.race([p, new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms))]); }
+async function readRef(ref){
+  const s = await ref.get();
+  if (!s) return null;
+  let ex = true;
+  if (typeof s.exists === 'function') ex = s.exists(); else if (typeof s.exists === 'boolean') ex = s.exists;
+  if (!ex) return null;
+  if (typeof s.data === 'function') return s.data();
+  if (s.data && typeof s.data === 'object') return s.data;
+  return s;
+}
+async function initStore(){
+  try{
+    if (window.claude && window.claude.use){
+      const [user, db] = await Promise.all([window.claude.use('user'), window.claude.use('db')]);
+      if (user && db){
+        const id = await user.id();
+        store.ref = db.collection('data/users/'+id).doc('log');
+        store.mode = 'cloud';
+      }
+    }
+  }catch(e){ store.mode = 'local'; }
+}
+const hasExtra = d => !!d.extra && Object.values(d.extra).some(v=>v>0);
+function prune(){
+  const out = {start:LOG.start, days:{}};
+  for (const [k,d] of Object.entries(LOG.days)){
+    if (Object.values(d.done||{}).some(Boolean) || d.pushups>0 || d.water>0 || d.steps>0 || hasExtra(d)) out.days[k] = d;
+  }
+  return out;
+}
+function save(){
+  dirty = true;
+  clearTimeout(saveTimer);
+  setStatus('Menyimpan…');
+  saveTimer = setTimeout(async ()=>{
+    const data = prune();
+    lsSet('log', data);
+    if (store.mode==='cloud'){
+      try{ await store.ref.set(data); setStatus('Tersimpan di akunmu'); }
+      catch(e){ setStatus('Gagal sinkron · tersimpan di browser'); }
+    } else setStatus('Tersimpan di browser ini');
+  }, 600);
+}
+function getDay(date){
+  if (!LOG.days[date]) LOG.days[date] = {done:{}, pushups:0};
+  const d = LOG.days[date];
+  if (!d.done) d.done = {};
+  if (typeof d.pushups !== 'number') d.pushups = 0;
+  if (typeof d.water !== 'number') d.water = 0;
+  if (typeof d.steps !== 'number') d.steps = 0;
+  if (!d.extra || typeof d.extra !== 'object') d.extra = {};
+  return d;
+}
+
+/* ---------- game logic ---------- */
+function pushWeek(date){ return Math.max(0, Math.floor(diffDays(LOG.start, date)/7)); }
+function pushTarget(date){ const [s,r] = PUSH[Math.min(PUSH.length-1, pushWeek(date))]; return {sets:s, reps:r, total:s*r}; }
+function isPerfect(date, d){
+  if (!d) return false;
+  return mainQuests(date).every(id=>d.done[id]) && d.pushups >= pushTarget(date).total;
+}
+function dayXP(date, d){
+  const res = {xp:0, m:{}};
+  if (!d) return res;
+  const add = (ms, x) => ms.forEach(k=>res.m[k] = (res.m[k]||0) + x);
+  for (const id of mainQuests(date)){
+    if (d.done && d.done[id] && Q[id]){ res.xp += Q[id].xp; add(Q[id].m, Q[id].xp); }
+  }
+  for (const b of BOARD){ const x = boardXP(b,d); if (x){ res.xp += x; add(b.m, x); } }
+  if (d.pushups > 0){ res.xp += d.pushups; add(PUSH_M, d.pushups); }
+  if (d.pushups >= pushTarget(date).total) res.xp += BONUS_TARGET;
+  if (isPerfect(date, d)) res.xp += BONUS_PERFECT;
+  if ((d.water||0) >= WATER_TARGET) res.xp += BONUS_WATER;
+  const sx = stepXP(d.steps); if (sx){ res.xp += sx; add(['cardio','calves'], sx); }
+  return res;
+}
+/* tantangan mingguan (Senin–Minggu) */
+function weekProg(mon){
+  let km = 0, days = 0;
+  for (let i=0;i<7;i++){
+    const d = LOG.days[addDays(mon,i)]; if (!d) continue;
+    for (const b of BOARD) if (b.km && d.extra && d.extra[b.id]>0) km += d.extra[b.id];
+    if (boardActive(d)) days++;
+  }
+  return {km:Math.round(km*10)/10, rajin:days};
+}
+const wkVal = (w,p) => w.id==='km' ? p.km : p.rajin;
+function weekBonus(mon){
+  const p = weekProg(mon), res = {xp:0, m:{}};
+  for (const w of WEEKLY) if (wkVal(w,p) >= w.goal){ res.xp += w.xp; w.m.forEach(k=>res.m[k] = (res.m[k]||0) + w.xp); }
+  return res;
+}
+function totals(){
+  let xp = 0; const m = {};
+  for (const k of Object.keys(MUSCLES)) m[k] = 0;
+  const mons = new Set();
+  for (const [date,d] of Object.entries(LOG.days)){
+    if (date > TODAY) continue;
+    const r = dayXP(date, d);
+    xp += r.xp;
+    for (const [k,v] of Object.entries(r.m)) m[k] += v;
+    mons.add(mondayOf(date));
+  }
+  for (const mon of mons){
+    const r = weekBonus(mon);
+    xp += r.xp;
+    for (const [k,v] of Object.entries(r.m)) m[k] += v;
+  }
+  return {xp, m};
+}
+const active = d => !!d && (Object.values(d.done||{}).some(Boolean) || d.pushups>0 || hasExtra(d));
+function streak(){
+  let date = TODAY, n = 0;
+  if (!active(LOG.days[date])) date = addDays(date,-1);
+  while (active(LOG.days[date])){ n++; date = addDays(date,-1); }
+  return n;
+}
+
+/* ---------- UI state ---------- */
+const S = {date:TODAY, sel:null};
+function toast(text, cls){
+  const t = h('div',{class:'toast'+(cls?' '+cls:'')}, text);
+  document.body.append(t); setTimeout(()=>t.remove(), 1500);
+}
+function award(before){
+  const after = totals().xp;
+  const gain = after - before;
+  if (gain > 0) toast('+'+gain+' XP');
+  const L0 = levelOf(before), L1 = levelOf(after);
+  if (L1 > L0) setTimeout(()=>toast('LEVEL UP!  Lv '+L1+' · '+titleOf(L1), 'lvup'), 500);
+}
+
+/* ---------- anatomy ---------- */
+// [group, view(0 depan / 1 belakang), shape, attrs]
+const SHAPES = [
+  // depan
+  [null,0,'circle',{cx:100,cy:32,r:18}], [null,0,'rect',{x:92,y:49,width:16,height:12,rx:4}],
+  ['shoulders',0,'ellipse',{cx:64,cy:80,rx:15,ry:13}], ['shoulders',0,'ellipse',{cx:136,cy:80,rx:15,ry:13}],
+  ['chest',0,'path',{d:'M99,66 L78,68 Q66,78 71,96 Q84,107 99,102 Z'}], ['chest',0,'path',{d:'M101,66 L122,68 Q134,78 129,96 Q116,107 101,102 Z'}],
+  ['biceps',0,'ellipse',{cx:54,cy:114,rx:10,ry:20}], ['biceps',0,'ellipse',{cx:146,cy:114,rx:10,ry:20}],
+  ['forearms',0,'ellipse',{cx:48,cy:158,rx:8,ry:22}], ['forearms',0,'ellipse',{cx:152,cy:158,rx:8,ry:22}],
+  [null,0,'circle',{cx:46,cy:188,r:6}], [null,0,'circle',{cx:154,cy:188,r:6}],
+  ['core',0,'rect',{x:84,y:106,width:32,height:62,rx:8}], ['core',0,'rect',{x:73,y:108,width:9,height:52,rx:4}], ['core',0,'rect',{x:118,y:108,width:9,height:52,rx:4}],
+  [null,0,'path',{d:'M78,171 L122,171 L113,190 L87,190 Z'}],
+  ['quads',0,'rect',{x:76,y:186,width:22,height:82,rx:11}], ['quads',0,'rect',{x:102,y:186,width:22,height:82,rx:11}],
+  ['calves',0,'rect',{x:79,y:276,width:17,height:66,rx:8}], ['calves',0,'rect',{x:104,y:276,width:17,height:66,rx:8}],
+  [null,0,'ellipse',{cx:87,cy:350,rx:10,ry:5}], [null,0,'ellipse',{cx:113,cy:350,rx:10,ry:5}],
+  ['cardio',0,'path',{d:'M88,82 c-4,-6 -12,-3 -10,3 c1,4 10,10 10,10 c0,0 9,-6 10,-10 c2,-6 -6,-9 -10,-3 Z'}],
+  // belakang
+  [null,1,'circle',{cx:100,cy:32,r:18}],
+  ['back',1,'path',{d:'M88,52 L112,52 L130,70 L100,86 L70,70 Z'}],
+  ['shoulders',1,'ellipse',{cx:64,cy:80,rx:15,ry:13}], ['shoulders',1,'ellipse',{cx:136,cy:80,rx:15,ry:13}],
+  ['back',1,'path',{d:'M98,89 L74,80 Q68,110 82,140 L98,140 Z'}], ['back',1,'path',{d:'M102,89 L126,80 Q132,110 118,140 L102,140 Z'}],
+  ['triceps',1,'ellipse',{cx:54,cy:114,rx:10,ry:20}], ['triceps',1,'ellipse',{cx:146,cy:114,rx:10,ry:20}],
+  ['forearms',1,'ellipse',{cx:48,cy:158,rx:8,ry:22}], ['forearms',1,'ellipse',{cx:152,cy:158,rx:8,ry:22}],
+  [null,1,'circle',{cx:46,cy:188,r:6}], [null,1,'circle',{cx:154,cy:188,r:6}],
+  ['back',1,'rect',{x:82,y:143,width:36,height:26,rx:6}],
+  ['glutes',1,'ellipse',{cx:88,cy:184,rx:13,ry:15}], ['glutes',1,'ellipse',{cx:112,cy:184,rx:13,ry:15}],
+  ['hamstrings',1,'rect',{x:76,y:202,width:22,height:66,rx:11}], ['hamstrings',1,'rect',{x:102,y:202,width:22,height:66,rx:11}],
+  ['calves',1,'ellipse',{cx:87,cy:302,rx:10,ry:28}], ['calves',1,'ellipse',{cx:113,cy:302,rx:10,ry:28}],
+  [null,1,'ellipse',{cx:87,cy:350,rx:10,ry:5}], [null,1,'ellipse',{cx:113,cy:350,rx:10,ry:5}]
+];
+const mEls = {};
+function buildSvg(){
+  const svg = $('#svg');
+  const views = [sv('g',{}), sv('g',{transform:'translate(220,0)'})];
+  views.forEach(v=>svg.append(v));
+  for (const [g,view,shape,attrs] of SHAPES){
+    const el = sv(shape, attrs);
+    if (g){
+      el.setAttribute('class','m');
+      el.addEventListener('click', ()=>{ S.sel = S.sel===g ? null : g; renderLeft(); });
+      const t = sv('title',{}); t.textContent = MUSCLES[g]; el.append(t);
+      (mEls[g] = mEls[g] || []).push(el);
+    } else el.setAttribute('class','n');
+    views[view].append(el);
+  }
+  const l1 = sv('text',{x:100,y:374,class:'lbl'}); l1.textContent = 'DEPAN';
+  const l2 = sv('text',{x:320,y:374,class:'lbl'}); l2.textContent = 'BELAKANG';
+  svg.append(l1,l2);
+}
+function fillFor(L){
+  const pct = [0,25,42,58,74,88,100][Math.min(L,6)];
+  return pct ? 'color-mix(in srgb, var(--acc) '+pct+'%, var(--base))' : 'var(--base)';
+}
+function renderLeft(){
+  const T = totals();
+  const todayM = dayXP(S.date, LOG.days[S.date]).m;
+  for (const [g,els] of Object.entries(mEls)){
+    const L = mLevel(T.m[g]);
+    els.forEach(el=>{
+      el.style.fill = g==='cardio' ? (L ? 'color-mix(in srgb, #f87171 '+Math.min(100,30+L*14)+'%, var(--base))' : 'var(--base)') : fillFor(L);
+      el.classList.toggle('today', !!todayM[g]);
+      el.classList.toggle('sel', S.sel===g);
+    });
+  }
+  const list = $('#mlist'); list.replaceChildren();
+  for (const [g,name] of Object.entries(MUSCLES)){
+    const xp = T.m[g], L = mLevel(xp), lo = 30*L*L, hi = mNext(L);
+    list.append(h('div',{class:'mrow'+(S.sel===g?' sel':''),onclick:()=>{ S.sel = S.sel===g ? null : g; renderLeft(); }},
+      h('div',{class:'t'}, h('span',{}, name), h('span',{}, 'Lv '+L)),
+      h('div',{class:'bar'}, h('i',{style:'width:'+Math.round((xp-lo)/(hi-lo)*100)+'%'}))));
+  }
+  const info = $('#info'); info.replaceChildren();
+  if (S.sel){
+    const g = S.sel, xp = T.m[g], L = mLevel(xp);
+    const by = Object.values(Q).filter(q=>q.m.includes(g)).map(q=>q.t.split(' — ')[0].split(':')[0]);
+    BOARD.filter(b=>b.m.includes(g)).forEach(b=>by.push(b.t));
+    if (PUSH_M.includes(g)) by.unshift('Push-up');
+    info.append(h('b',{}, MUSCLES[g]+' · Lv '+L), h('div',{class:'sub'}, xp+' XP · '+(mNext(L)-xp)+' XP lagi ke Lv '+(L+1)),
+      h('div',{style:'margin-top:4px'}, 'Dilatih oleh: '+by.join(', ')));
+  } else info.append(h('span',{class:'sub'},'Ketuk otot di gambar untuk melihat detailnya. Garis kuning = dilatih di hari yang dipilih.'));
+}
+
+/* ---------- right side ---------- */
+function renderHud(){
+  const T = totals(), L = levelOf(T.xp), lo = xpForLevel(L), hi = xpForLevel(L+1);
+  const st = streak();
+  const todayXP = dayXP(TODAY, LOG.days[TODAY]).xp;
+  const el = $('#hud'); el.replaceChildren(
+    h('div',{class:'hud'},
+      h('div',{class:'lv'}, h('small',{},'LEVEL'), h('b',{},L)),
+      h('div',{style:'flex:1;min-width:0'},
+        h('div',{class:'title'}, titleOf(L)),
+        h('div',{class:'bar thick gold'}, h('i',{style:'width:'+Math.round((T.xp-lo)/(hi-lo)*100)+'%'})),
+        h('div',{class:'sub'}, (T.xp-lo)+' / '+(hi-lo)+' XP ke Level '+(L+1)+' · total '+T.xp+' XP'))),
+    h('div',{class:'chips'},
+      h('span',{class:'chip o'}, '🔥 Streak '+st+' hari'),
+      h('span',{class:'chip y'}, '+'+todayXP+' XP hari ini'),
+      h('span',{class:'chip g'}, 'Hari sempurna = +'+BONUS_PERFECT+' XP'))
+  );
+}
+function renderDay(){
+  const date = S.date, sch = SCH[parse(date).getDay()], d = getDay(date);
+  const main = mainQuests(date), doneN = main.filter(id=>d.done[id]).length;
+  const el = $('#day'); el.replaceChildren();
+  el.append(h('div',{class:'datebar',style:'margin-bottom:12px'},
+    h('button',{class:'ib','aria-label':'Hari sebelumnya',onclick:()=>{ S.date = addDays(date,-1); render(); }},'‹'),
+    h('div',{class:'t'}, h('b',{}, longDate(date)),
+      date===TODAY ? h('span',{class:'sub'},'Hari ini') : h('button',{class:'btn',style:'margin-top:4px;padding:3px 10px;font-size:12px',onclick:()=>{ S.date = TODAY; render(); }},'Ke hari ini')),
+    h('button',{class:'ib','aria-label':'Hari berikutnya',onclick:()=>{ S.date = addDays(date,1); render(); }},'›')));
+  el.append(h('div',{class:'row between',style:'margin-bottom:8px'},
+    h('div',{}, h('h2',{style:'margin:0'}, 'Quest: '+sch.n), h('div',{class:'sub'}, sch.fast ? 'Hari puasa — olahraga ringan sebelum buka' : 'Olahraga pagi sebelum makan pertama')),
+    h('span',{class:'chip g'}, doneN+'/'+main.length)));
+  const quest = (id) => {
+    const q = Q[id], on = !!d.done[id];
+    return h('label',{class:'q'+(on?' done':'')},
+      h('input',{type:'checkbox',checked:on,onchange:e=>{
+        const before = totals().xp;
+        d.done[id] = e.target.checked; save(); render();
+        if (e.target.checked) award(before);
+      }}),
+      h('div',{class:'tx'}, h('div',{}, q.t), h('div',{class:'tags'}, q.m.map(m=>MUSCLES[m]).join(' · '))),
+      h('span',{class:'xp'}, '+'+q.xp+' XP'));
+  };
+  main.forEach(id=>el.append(quest(id)));
+
+  // push-up
+  const t = pushTarget(date), p = $('#push'); p.replaceChildren();
+  const setPush = n => { const before = totals().xp; const up = n > d.pushups; d.pushups = Math.max(0,n); save(); render(); if (up) award(before); };
+  const pct = Math.min(100, Math.round(d.pushups/t.total*100));
+  p.append(
+    h('div',{class:'row between'}, h('h2',{style:'margin:0'},'Push-up harian'), h('span',{class:'xp',style:'color:var(--acc2);font-weight:800;font-size:12px'},'1 XP/rep · target +'+BONUS_TARGET)),
+    h('div',{class:'sub'}, 'Minggu ke-'+(pushWeek(date)+1)+': '+t.sets+' set × '+t.reps+' = '+t.total+'. Mulai dari push-up lutut, boleh dicicil sepanjang hari.'),
+    h('div',{class:'big'}, d.pushups),
+    h('div',{class:'bar'}, h('i',{style:'width:'+pct+'%'})),
+    h('div',{class:'sub',style:'text-align:center;margin-top:4px'}, d.pushups>=t.total ? '✓ Target tercapai' : 'Sisa '+(t.total-d.pushups)),
+    h('div',{class:'btns'},
+      h('button',{class:'btn',onclick:()=>setPush(d.pushups-10)},'−10'),
+      h('button',{class:'btn',onclick:()=>setPush(d.pushups-1)},'−1'),
+      h('button',{class:'btn pri',onclick:()=>setPush(d.pushups+1)},'+1'),
+      h('button',{class:'btn pri',onclick:()=>setPush(d.pushups+10)},'+10')));
+}
+function renderBoard(){
+  const date = S.date, d = getDay(date), el = $('#board'); el.replaceChildren();
+  const mon = mondayOf(date), prog = weekProg(mon);
+  const setExtra = (b, v) => {
+    v = Math.max(0, Math.min(999, Math.round(Number(v)*10)/10 || 0));
+    const cur = d.extra[b.id] || 0; if (v === cur) return;
+    const before = totals().xp;
+    if (v > 0) d.extra[b.id] = v; else delete d.extra[b.id];
+    save(); render(); if (v > cur) award(before);
+  };
+  const wk = h('div',{class:'wk'});
+  for (const w of WEEKLY){
+    const val = wkVal(w, prog), ok = val >= w.goal;
+    wk.append(h('div',{class:'wkc'+(ok?' ok':'')},
+      h('div',{class:'t'}, h('span',{}, w.t), h('span',{}, (ok?'✓ ':'')+'+'+w.xp+' XP')),
+      h('div',{class:'sub'}, w.d),
+      h('div',{class:'bar gold2'}, h('i',{style:'width:'+Math.min(100,Math.round(val/w.goal*100))+'%'})),
+      h('div',{class:'sub',style:'margin-top:3px'}, fmtDec(Math.min(val,999))+' / '+w.goal+' '+w.unit)));
+  }
+  const grid = h('div',{class:'bgrid'});
+  for (const b of BOARD){
+    const on = boardDone(b,d), xp = boardXP(b,d);
+    const tags = b.m.map(m=>MUSCLES[m]).join(' · ');
+    const card = h('div',{class:'card'+(on?' on':'')});
+    card.append(h('div',{class:'hd'},
+      h('span',{class:'em'}, b.e),
+      h('div',{class:'nm'}, b.t, b.d ? h('div',{class:'sub',style:'font-weight:400;font-size:12px'}, b.d) : null),
+      h('span',{class:'xp'}, b.type==='check' ? '+'+b.xp+' XP' : (xp ? '+'+xp+' XP' : 'maks +'+Math.round(b.cap*b.per)))));
+    if (b.type==='check'){
+      card.append(h('label',{class:'chk'},
+        h('input',{type:'checkbox',checked:on,onchange:e=>{
+          const before = totals().xp; d.done[b.id] = e.target.checked; save(); render();
+          if (e.target.checked) award(before);
+        }}), on ? 'Selesai' : 'Tandai selesai'));
+    } else {
+      const val = d.extra[b.id] || 0;
+      const inp = h('input',{type:'number',inputmode:'decimal',min:'0',step:String(b.step),value:val?String(val):'',placeholder:'0','aria-label':b.t+' ('+b.unit+')'});
+      inp.addEventListener('change', ()=>setExtra(b, inp.value));
+      inp.addEventListener('keydown', e=>{ if (e.key==='Enter'){ e.preventDefault(); inp.blur(); } });
+      card.append(h('div',{class:'cnt'},
+        h('button',{class:'btn',onclick:()=>setExtra(b,val-b.step),'aria-label':'Kurangi'},'−'),
+        inp,
+        h('button',{class:'btn pri',onclick:()=>setExtra(b,val+b.step),'aria-label':'Tambah'},'+'),
+        h('div',{class:'u'}, b.unit+' · '+b.per+' XP per '+b.unit+' (hingga '+b.cap+' '+b.unit+')')));
+    }
+    card.append(h('div',{class:'tags'}, tags));
+    grid.append(card);
+  }
+  el.append(
+    h('div',{class:'row between'}, h('h2',{style:'margin:0'},'📜 Mading Quest'), h('span',{class:'chip y'}, 'opsional')),
+    h('div',{class:'sub'}, 'Di luar jadwal harian. Kerjakan kalau ada tenaga lebih — XP-nya masuk ke tanggal yang sedang dibuka. Tantangan mingguan dihitung Senin–Minggu.'),
+    wk, grid);
+}
+function renderSteps(){
+  const date = S.date, d = getDay(date);
+  const el = $('#steps'); el.replaceChildren();
+  const inp = h('input',{type:'number',inputmode:'numeric',min:'0',max:'100000',step:'1',placeholder:'mis. 5832',value:d.steps?String(d.steps):'','aria-label':'Jumlah langkah dari smartwatch'});
+  const commit = () => {
+    const v = inp.value.trim()==='' ? 0 : Math.max(0, Math.min(100000, Math.round(Number(inp.value)||0)));
+    if (v === d.steps) return;
+    const before = totals().xp, up = v > d.steps;
+    d.steps = v; save(); render(); if (up) award(before);
+  };
+  inp.addEventListener('keydown', e=>{ if (e.key==='Enter'){ e.preventDefault(); commit(); } });
+  inp.addEventListener('change', commit);
+  const approx = roundSteps(d.steps), km = d.steps*STRIDE_M/1000;
+  const pct = Math.min(100, Math.round((d.steps||0)/STEP_GOAL*100));
+  const cur = stepXP(d.steps);
+  el.append(
+    h('div',{class:'row between'}, h('h2',{style:'margin:0'},'👟 Langkah harian'), h('span',{class:'xp',style:'color:var(--acc2);font-weight:800;font-size:12px'},'hingga +'+STEP_TIERS[STEP_TIERS.length-1][1]+' XP')),
+    h('div',{class:'sub'}, 'Salin angka dari smartwatch Huawei-mu. Angkanya dianggap perkiraan, jadi XP diberikan per tingkat, bukan per langkah.'),
+    h('div',{class:'stepin'}, inp, h('button',{class:'btn purple',onclick:commit},'Simpan')),
+    h('div',{class:'snum'}, d.steps ? '≈ '+fmtNum(approx)+' ' : '– ', h('small',{}, d.steps ? 'langkah · ≈ '+km.toFixed(1).replace('.',',')+' km' : 'belum diisi')),
+    h('div',{class:'bar steps'}, h('i',{style:'width:'+pct+'%'})),
+    h('div',{class:'sub',style:'text-align:center;margin-top:4px'}, (d.steps||0) >= STEP_GOAL ? '✓ Target ≈ '+fmtNum(STEP_GOAL)+' langkah tercapai' : 'Target ≈ '+fmtNum(STEP_GOAL)+' langkah'),
+    h('div',{class:'tiers'}, STEP_TIERS.map(([min,x])=>h('div',{class:'tier'+(cur>=x?' on':'')}, h('b',{},'≥ '+fmtNum(min)), '+'+x+' XP'))));
+}
+function renderWater(){
+  const date = S.date, d = getDay(date), fast = !!SCH[parse(date).getDay()].fast;
+  const el = $('#water'); el.replaceChildren();
+  const setW = n => { const before = totals().xp; const up = n > d.water; d.water = Math.max(0, Math.min(30, n)); save(); render(); if (up) award(before); };
+  const ml = d.water*WATER_GLASS, pct = Math.min(100, Math.round(d.water/WATER_TARGET*100));
+  const glasses = h('div',{class:'glasses'});
+  for (let i=1;i<=WATER_TARGET;i++) glasses.append(h('div',{class:'glass'+(i<=d.water?' on':''),title:'Gelas '+i,onclick:()=>setW(i<=d.water && i===d.water ? i-1 : i)}, h('i',{})));
+  el.append(
+    h('div',{class:'row between'}, h('h2',{style:'margin:0'},'💧 Air minum'), h('span',{class:'xp',style:'color:var(--acc2);font-weight:800;font-size:12px'},'target +'+BONUS_WATER+' XP')),
+    h('div',{class:'sub'}, 'Target '+WATER_TARGET+' gelas × '+WATER_GLASS+' ml = '+(WATER_TARGET*WATER_GLASS/1000).toString().replace('.',',')+' L. '+
+      (fast ? 'Hari puasa: cicil dari buka sampai sahur, misalnya 2 saat buka, 4 sampai tidur, 2 saat sahur.' : 'Tips: 1–2 gelas sebelum olahraga pagi, lalu cicil sepanjang hari.')),
+    glasses,
+    h('div',{class:'wnum'}, d.water+' ', h('small',{}, 'gelas · '+(ml/1000).toFixed(2).replace('.',',')+' L')),
+    h('div',{class:'bar water'}, h('i',{style:'width:'+pct+'%'})),
+    h('div',{class:'sub',style:'text-align:center;margin-top:4px'}, d.water>=WATER_TARGET ? '✓ Target air tercapai' : 'Sisa '+(WATER_TARGET-d.water)+' gelas'),
+    h('div',{class:'wbtns'}, h('button',{class:'btn',onclick:()=>setW(d.water-1)},'−1 gelas'), h('button',{class:'btn blue',onclick:()=>setW(d.water+1)},'+1 gelas (250 ml)')));
+}
+function renderWeek(){
+  const el = $('#week'); el.replaceChildren(h('h2',{},'Minggu ini'));
+  const mon = mondayOf(S.date);
+  const g = h('div',{class:'week'});
+  let wxp = 0;
+  for (let i=0;i<7;i++){
+    const date = addDays(mon,i), d = LOG.days[date], x = dayXP(date,d).xp; wxp += x;
+    const cls = isPerfect(date,d) ? ' full' : active(d) ? ' part' : '';
+    g.append(h('div',{class:'wd'+cls+(date===S.date?' cur':''),onclick:()=>{ S.date = date; render(); }},
+      DOWS[parse(date).getDay()].slice(0,3), h('b',{}, parse(date).getDate()), h('span',{class:'sub'}, x ? x+' XP' : '–')));
+  }
+  const wb = weekBonus(mon).xp;
+  let sSum = 0, sDays = 0;
+  for (let i=0;i<7;i++){ const dd = LOG.days[addDays(mon,i)]; if (dd && dd.steps>0){ sSum += dd.steps; sDays++; } }
+  el.append(g, h('div',{class:'sub',style:'margin-top:8px'}, 'Total minggu ini: '+wxp+' XP'+(wb ? ' + '+wb+' XP tantangan mingguan' : '')+'. Hijau pekat = hari sempurna.'),
+    sDays ? h('div',{class:'sub',style:'margin-top:2px'}, '👟 Rata-rata ≈ '+fmtNum(roundSteps(sSum/sDays))+' langkah/hari ('+sDays+' hari diisi)') : null);
+}
+function render(){
+  try{ renderHud(); renderDay(); renderBoard(); renderWeek(); renderSteps(); renderWater(); renderLeft(); }
+  catch(e){ $('#day').replaceChildren(h('b',{},'Terjadi kesalahan'), h('div',{class:'sub'}, String(e&&e.message||e))); }
+}
+
+/* ---------- boot ---------- */
+(async function(){
+  buildSvg();
+  const loc = lsGet('log');
+  if (loc && loc.days) LOG = clone(loc);
+  if (!LOG.start) LOG.start = TODAY;
+  render();
+  await initStore();
+  if (store.mode==='cloud'){
+    try{
+      const d = await withTimeout(readRef(store.ref), 10000);
+      if (d && d.days && !dirty){ LOG = clone(d); if (!LOG.start) LOG.start = TODAY; }
+      else if (!d) save();
+      setStatus('Tersimpan di akunmu');
+    }catch(e){ store.mode = 'local'; setStatus('Offline · tersimpan di browser'); }
+  } else setStatus('Tersimpan di browser ini');
+  render();
+})();
+</script>
+</body>
+</html>
