@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tracker Olahraga v2.1 — Level Up</title>
+<meta name="theme-color" content="#0e1218">
+<title>Tracker Olahraga — Level Up</title>
 <style>
 :root{--bg:#0e1218;--panel:#161c25;--panel2:#1c2430;--line:#283241;--ink:#e9eef5;--mute:#8d9aab;--acc:#4ade80;--acc2:#facc15;--hot:#fb923c;--base:#2a3442;--r:16px}
 *{box-sizing:border-box}
@@ -75,16 +76,6 @@ svg.body{width:100%;height:auto;display:block}
 .toast.lvup{background:linear-gradient(135deg,var(--acc2),var(--hot));color:#2a1600;border:0;font-size:18px;padding:12px 22px}
 @keyframes pop{0%{opacity:0;transform:translate(-50%,10px) scale(.9)}15%{opacity:1;transform:translate(-50%,0) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-14px)}}
 .status{font-size:11px;color:var(--mute)}
-.glasses{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0 6px}
-.glass{aspect-ratio:3/4;border:2px solid var(--line);border-top:0;border-radius:4px 4px 12px 12px;position:relative;overflow:hidden;cursor:pointer;background:var(--panel2)}
-.glass i{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(180deg,#7dd3fc,#38bdf8);transition:height .35s}
-.glass.on i{height:82%}
-.glass.on{border-color:#38bdf8}
-.wnum{font-size:30px;font-weight:800;text-align:center}
-.wnum small{font-size:14px;color:var(--mute);font-weight:600}
-.bar.water>i{background:linear-gradient(90deg,#38bdf8,#7dd3fc)}
-.wbtns{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:10px}
-.wbtns .btn{padding:12px 0}
 .stepin{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px}
 .stepin input{width:100%;font:inherit;font-size:18px;font-weight:700;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .stepin input:focus{outline:2px solid #a78bfa;outline-offset:0}
@@ -121,9 +112,48 @@ svg.body{width:100%;height:auto;display:block}
 .cnt input{width:100%;min-width:0;text-align:center;font:inherit;font-size:17px;font-weight:800;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 4px}
 .cnt input:focus{outline:2px solid var(--acc2)}
 .cnt .u{grid-column:1/-1;text-align:center;font-size:11px;color:var(--mute);margin-top:-2px}
+/* ---- login ---- */
+body.locked .app{display:none}
+.login{min-height:100vh;display:grid;place-items:center;padding:16px}
+.login[hidden]{display:none}
+.lcard{width:100%;max-width:380px;text-align:center;padding:26px 20px}
+.lcard .lv{margin:0 auto 14px;width:76px;height:76px}
+.lcard .lv b{font-size:30px}
+.lcard h2{font-size:22px;margin:0 0 4px}
+.lform{display:flex;flex-direction:column;gap:8px;margin-top:18px;text-align:left}
+.lform label{font-size:13px;color:var(--mute);font-weight:600}
+.field{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:11px 12px}
+.field:focus{outline:2px solid var(--acc);outline-offset:0}
+.lform .btn{padding:12px}
+.or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:12px;margin:14px 0}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.wide{width:100%;padding:12px}
+.note{font-size:12px;color:var(--mute);margin-top:14px}
+/* ---- akun & data ---- */
+.acct-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.io{margin-top:12px;background:var(--panel2);border-radius:12px;padding:12px}
+.io textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,Consolas,monospace;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px;resize:vertical}
+.io .acct-btns{margin-top:8px}
+.warn{color:var(--hot);font-weight:700}
 </style>
 </head>
 <body>
+<div class="login" id="login" hidden>
+  <div class="panel lcard">
+    <div class="lv"><small>LEVEL</small><b>UP</b></div>
+    <h2>Tracker Olahraga</h2>
+    <div class="sub">Latihan harian, kumpulkan XP, naikkan level ototmu.</div>
+    <form class="lform" id="lform">
+      <label for="lname">Nama panggilan</label>
+      <input class="field" id="lname" maxlength="24" autocomplete="nickname" placeholder="mis. Budi" required>
+      <button class="btn pri" type="submit">Masuk</button>
+    </form>
+    <div class="or">atau</div>
+    <button class="btn wide" type="button" disabled>Masuk dengan Google · segera hadir</button>
+    <div class="note">Versi uji coba: belum ada akun sungguhan. Datamu tetap tersimpan seperti biasa.</div>
+  </div>
+</div>
 <div class="app">
   <aside class="panel left">
     <div class="row between"><h1>Anatomi</h1><span class="status" id="status">Menyambungkan…</span></div>
@@ -143,7 +173,7 @@ svg.body{width:100%;height:auto;display:block}
     <section class="panel" id="push"></section>
     <section class="panel" id="week"></section>
     <section class="panel" id="steps"></section>
-    <section class="panel" id="water"></section>
+    <section class="panel" id="acct"></section>
   </main>
 </div>
 
@@ -231,7 +261,9 @@ const WEEKLY = [
 const PUSH = [[3,6],[3,8],[4,8],[4,10],[5,9],[5,10],[5,11],[5,12]];
 const PUSH_M = ['chest','triceps','shoulders','core'];
 const BONUS_TARGET = 20, BONUS_PERFECT = 50;
-const WATER_GLASS = 250, WATER_TARGET = 10, BONUS_WATER = 15;   // 10 gelas × 250 ml = 2,5 L
+// Bagian air minum sudah dihapus dari tampilan (Des 2026). Field `water` lama tetap disimpan dan
+// bonus XP air dari hari-hari lama tetap dihitung, supaya total XP pengguna tidak turun.
+const WATER_TARGET = 10, BONUS_WATER = 15;
 // Langkah dari smartwatch = perkiraan. XP diberikan per tingkat, bukan per langkah.
 const STEP_TIERS = [[3000,5],[6000,15],[8000,25]];   // [minimal langkah, XP]
 const STEP_GOAL = 6000, STRIDE_M = 0.67;            // panjang langkah rata-rata ±67 cm
@@ -612,23 +644,6 @@ function renderSteps(){
     h('div',{class:'sub',style:'text-align:center;margin-top:4px'}, (d.steps||0) >= STEP_GOAL ? '✓ Target ≈ '+fmtNum(STEP_GOAL)+' langkah tercapai' : 'Target ≈ '+fmtNum(STEP_GOAL)+' langkah'),
     h('div',{class:'tiers'}, STEP_TIERS.map(([min,x])=>h('div',{class:'tier'+(cur>=x?' on':'')}, h('b',{},'≥ '+fmtNum(min)), '+'+x+' XP'))));
 }
-function renderWater(){
-  const date = S.date, d = getDay(date), fast = !!SCH[parse(date).getDay()].fast;
-  const el = $('#water'); el.replaceChildren();
-  const setW = n => { const before = totals().xp; const up = n > d.water; d.water = Math.max(0, Math.min(30, n)); save(); render(); if (up) award(before); };
-  const ml = d.water*WATER_GLASS, pct = Math.min(100, Math.round(d.water/WATER_TARGET*100));
-  const glasses = h('div',{class:'glasses'});
-  for (let i=1;i<=WATER_TARGET;i++) glasses.append(h('div',{class:'glass'+(i<=d.water?' on':''),title:'Gelas '+i,onclick:()=>setW(i<=d.water && i===d.water ? i-1 : i)}, h('i',{})));
-  el.append(
-    h('div',{class:'row between'}, h('h2',{style:'margin:0'},'💧 Air minum'), h('span',{class:'xp',style:'color:var(--acc2);font-weight:800;font-size:12px'},'target +'+BONUS_WATER+' XP')),
-    h('div',{class:'sub'}, 'Target '+WATER_TARGET+' gelas × '+WATER_GLASS+' ml = '+(WATER_TARGET*WATER_GLASS/1000).toString().replace('.',',')+' L. '+
-      (fast ? 'Hari puasa: cicil dari buka sampai sahur, misalnya 2 saat buka, 4 sampai tidur, 2 saat sahur.' : 'Tips: 1–2 gelas sebelum olahraga pagi, lalu cicil sepanjang hari.')),
-    glasses,
-    h('div',{class:'wnum'}, d.water+' ', h('small',{}, 'gelas · '+(ml/1000).toFixed(2).replace('.',',')+' L')),
-    h('div',{class:'bar water'}, h('i',{style:'width:'+pct+'%'})),
-    h('div',{class:'sub',style:'text-align:center;margin-top:4px'}, d.water>=WATER_TARGET ? '✓ Target air tercapai' : 'Sisa '+(WATER_TARGET-d.water)+' gelas'),
-    h('div',{class:'wbtns'}, h('button',{class:'btn',onclick:()=>setW(d.water-1)},'−1 gelas'), h('button',{class:'btn blue',onclick:()=>setW(d.water+1)},'+1 gelas (250 ml)')));
-}
 function renderWeek(){
   const el = $('#week'); el.replaceChildren(h('h2',{},'Minggu ini'));
   const mon = mondayOf(S.date);
@@ -647,12 +662,168 @@ function renderWeek(){
     sDays ? h('div',{class:'sub',style:'margin-top:2px'}, '👟 Rata-rata ≈ '+fmtNum(roundSteps(sSum/sDays))+' langkah/hari ('+sDays+' hari diisi)') : null);
 }
 function render(){
-  try{ renderHud(); renderDay(); renderBoard(); renderWeek(); renderSteps(); renderWater(); renderLeft(); }
+  try{ renderHud(); renderDay(); renderBoard(); renderWeek(); renderSteps(); renderLeft(); }
   catch(e){ $('#day').replaceChildren(h('b',{},'Terjadi kesalahan'), h('div',{class:'sub'}, String(e&&e.message||e))); }
+}
+
+/* ---------- login (tampilan saja, belum akun sungguhan) ----------
+   Profil disimpan di localStorage 'dt2:profile' = {name, in:true/false}.
+   Tidak menyentuh data latihan (dokumen log). */
+let PROFILE = lsGet('profile');
+function showLogin(){
+  document.body.classList.add('locked');
+  $('#login').hidden = false;
+  $('#lname').value = PROFILE && PROFILE.name || '';
+  setTimeout(()=>$('#lname').focus(), 0);
+}
+function enterApp(){
+  document.body.classList.remove('locked');
+  $('#login').hidden = true;
+  renderAcct();
+}
+$('#lform').addEventListener('submit', e=>{
+  e.preventDefault();
+  const name = $('#lname').value.trim().replace(/\s+/g,' ').slice(0,24);
+  if (!name) return;
+  PROFILE = {name, in:true};
+  lsSet('profile', PROFILE);
+  enterApp();
+  window.scrollTo(0,0);
+  toast('Selamat datang, '+name+'!');
+});
+function logout(){
+  PROFILE = {...(PROFILE||{}), in:false};
+  lsSet('profile', PROFILE);
+  IO.mode = null;
+  showLogin();
+}
+
+/* ---------- akun & data: ekspor / impor ---------- */
+const IO = {mode:null, pending:null, msg:''};
+const fmtStamp = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.getDate()+' '+MONTHS[d.getMonth()]+' '+d.getFullYear()+' '+pad(d.getHours())+'.'+pad(d.getMinutes()); };
+function exportText(){
+  return JSON.stringify({app:'tracker-olahraga', format:1, exportedAt:new Date().toISOString(), log:prune()}, null, 1);
+}
+function summarize(log){
+  const keep = LOG; let T;
+  try{ LOG = log; T = totals(); } finally { LOG = keep; }
+  return {days:Object.keys(log.days||{}).length, xp:T.xp, L:levelOf(T.xp), start:log.start};
+}
+function parseImport(text){
+  let j;
+  try{ j = JSON.parse(text); }catch(e){ throw new Error('Isinya bukan data yang valid. Pastikan seluruh teks hasil ekspor ikut tersalin.'); }
+  const log = j && j.log ? j.log : j;
+  if (!log || typeof log !== 'object' || !log.days || typeof log.days !== 'object' || Array.isArray(log.days))
+    throw new Error('Data latihan tidak ditemukan di file ini.');
+  const isDate = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
+  for (const [k,v] of Object.entries(log.days))
+    if (!isDate(k) || !v || typeof v !== 'object') throw new Error('Format hari "'+k+'" tidak dikenali.');
+  if (log.start != null && !isDate(log.start)) throw new Error('Tanggal mulai tidak dikenali.');
+  const out = clone(log);
+  for (const d of Object.values(out.days)) if (!d.done || typeof d.done !== 'object') d.done = {};
+  return out;
+}
+function downloadText(text, name){
+  try{
+    const url = URL.createObjectURL(new Blob([text], {type:'application/json'}));
+    const a = h('a',{href:url, download:name});
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 2000);
+    toast('File diunduh');
+  }catch(e){ toast('Unduh gagal · pakai tombol Salin'); }
+}
+async function copyText(text, ta){
+  try{ await navigator.clipboard.writeText(text); toast('Data disalin'); return; }catch(e){}
+  try{ ta.select(); if (document.execCommand('copy')){ toast('Data disalin'); return; } }catch(e){}
+  ta.select(); toast('Salin manual: tekan Ctrl+C');
+}
+function doImport(log){
+  lsSet('backup', {at:new Date().toISOString(), log:prune()});
+  const start = log.start || LOG.start || TODAY;
+  LOG = clone(log); LOG.start = start;
+  IO.mode = null; IO.pending = null;
+  save(); render(); renderAcct();
+  toast('Data berhasil diimpor');
+}
+function renderAcct(){
+  const el = $('#acct'); if (!el) return; el.replaceChildren();
+  const name = PROFILE && PROFILE.name || 'Tamu';
+  const backup = lsGet('backup');
+  const toggle = m => { IO.mode = IO.mode===m ? null : m; IO.pending = null; IO.msg = ''; renderAcct(); };
+  el.append(
+    h('div',{class:'row between'}, h('h2',{style:'margin:0'},'⚙️ Akun & data'),
+      h('button',{class:'btn',style:'padding:6px 12px',onclick:logout},'Keluar')),
+    h('div',{class:'sub'}, 'Masuk sebagai ', h('b',{style:'color:var(--ink)'}, name), ' · akun uji coba'),
+    h('div',{class:'acct-btns'},
+      h('button',{class:'btn'+(IO.mode==='export'?' pri':''),onclick:()=>toggle('export')},'⬇️ Ekspor data'),
+      h('button',{class:'btn'+(IO.mode==='import'?' pri':''),onclick:()=>toggle('import')},'⬆️ Impor data'),
+      backup && backup.log ? h('button',{class:'btn',onclick:()=>{
+        IO.mode = 'import'; IO.msg = '';
+        IO.pending = {log:backup.log, label:'cadangan dari '+fmtStamp(backup.at)};
+        renderAcct();
+      }},'↩️ Data sebelum impor') : null));
+
+  if (IO.mode==='export'){
+    const text = exportText(), sm = summarize(JSON.parse(text).log);
+    const ta = h('textarea',{readonly:true,'aria-label':'Data ekspor'}); ta.value = text;
+    el.append(h('div',{class:'io'},
+      h('div',{class:'sub'}, 'Berisi '+sm.days+' hari latihan · total '+sm.xp+' XP (Level '+sm.L+'). Simpan file ini, lalu buka "Impor data" di aplikasi tujuan.'),
+      h('div',{class:'acct-btns'},
+        h('button',{class:'btn pri',onclick:()=>downloadText(text,'tracker-olahraga-'+TODAY+'.json')},'Unduh file'),
+        h('button',{class:'btn',onclick:()=>copyText(text, ta)},'Salin')),
+      h('div',{class:'sub',style:'margin:8px 0 4px'}, 'Kalau unduh tidak jalan, tekan Salin lalu tempel di catatan HP/komputer:'),
+      ta));
+  }
+  if (IO.mode==='import'){
+    const box = h('div',{class:'io'}); el.append(box);
+    if (IO.pending){
+      const nw = summarize(IO.pending.log), cur = summarize(prune());
+      box.append(
+        h('div',{}, h('b',{}, 'Periksa dulu sebelum mengganti')),
+        h('div',{class:'sub',style:'margin-top:6px'}, 'Data baru ('+IO.pending.label+'): '+nw.days+' hari · '+nw.xp+' XP · Level '+nw.L+(nw.start?' · mulai '+longDate(nw.start):'')),
+        h('div',{class:'sub'}, 'Data sekarang: '+cur.days+' hari · '+cur.xp+' XP · Level '+cur.L),
+        h('div',{class:'warn',style:'margin-top:8px;font-size:13px'}, 'Data sekarang akan diganti. Cadangannya disimpan otomatis dan bisa dikembalikan lewat tombol "↩️ Data sebelum impor".'),
+        h('div',{class:'acct-btns'},
+          h('button',{class:'btn pri',onclick:()=>doImport(IO.pending.log)},'Ya, ganti data'),
+          h('button',{class:'btn',onclick:()=>{ IO.pending = null; renderAcct(); }},'Batal')));
+    } else {
+      const ta = h('textarea',{placeholder:'…atau tempel isi data hasil ekspor di sini','aria-label':'Tempel data impor'});
+      const check = (text, label) => {
+        try{ IO.pending = {log:parseImport(text), label}; IO.msg = ''; }
+        catch(e){ IO.msg = e.message; }
+        renderAcct();
+      };
+      const file = h('input',{type:'file',accept:'.json,application/json,text/plain',style:'display:none'});
+      file.addEventListener('change', ()=>{
+        const f = file.files && file.files[0]; if (!f) return;
+        f.text().then(t=>check(t, 'file '+f.name), ()=>{ IO.msg = 'File tidak bisa dibaca.'; renderAcct(); });
+      });
+      box.append(
+        h('div',{class:'sub',style:'margin-bottom:8px'}, 'Pilih file hasil ekspor, atau tempel teksnya. Kamu akan melihat ringkasannya dulu sebelum data diganti.'),
+        file,
+        h('button',{class:'btn pri',style:'margin-bottom:8px',onclick:()=>file.click()},'Pilih file…'),
+        ta,
+        h('div',{class:'acct-btns'}, h('button',{class:'btn',onclick:()=>{ if (ta.value.trim()) check(ta.value, 'teks yang ditempel'); }},'Periksa data')),
+        IO.msg ? h('div',{class:'warn',style:'margin-top:8px;font-size:13px'}, IO.msg) : null);
+    }
+  }
+}
+
+/* ---------- bisa di-install (PWA) — hanya saat berjalan sendiri, bukan di artifact ---------- */
+function setupPWA(){
+  let top = false;
+  try{ top = window.top === window; }catch(e){}
+  if (!top || window.claude || !/^https?:$/.test(location.protocol)) return;
+  document.head.append(
+    h('link',{rel:'manifest', href:'manifest.webmanifest'}),
+    h('link',{rel:'apple-touch-icon', href:'icon-192.png'}));
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 
 /* ---------- boot ---------- */
 (async function(){
+  setupPWA();
+  if (PROFILE && PROFILE.in && PROFILE.name) enterApp(); else showLogin();
   buildSvg();
   const loc = lsGet('log');
   if (loc && loc.days) LOG = clone(loc);

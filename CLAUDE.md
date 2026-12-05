@@ -1,0 +1,68 @@
+# Tracker Olahraga — Level Up
+
+Aplikasi tracker olahraga bergaya game (EXP, level, anatomi otot) untuk penggunaan pribadi.
+Satu file: `index.html` (HTML + CSS + JavaScript, tanpa build step, tanpa library luar).
+Pengguna berbahasa Indonesia. Semua teks di aplikasi dan semua balasan pakai bahasa Indonesia.
+
+**Repo ini publik di GitHub.** Info pribadi pengguna (data tubuh, link artifact, dll.) ada di `CLAUDE.local.md`
+yang tidak diunggah. Jangan menyalin isinya ke file yang ikut di-commit, termasuk komentar di kode.
+
+## Status
+- Versi utama yang sedang dipakai masih **v2.5** sebagai artifact di claude.ai (link di `CLAUDE.local.md`).
+  Data asli pengguna tersimpan di database artifact itu, BUKAN di folder ini.
+- Commit pertama di repo ini = v2.5 apa adanya.
+
+## Arah baru (disepakati Desember 2026): berjalan sendiri di luar artifact
+Pengguna masih awam dan ingin jalur **paling simpel & gratis**. Rencana bertahap:
+1. (selesai) Login tampilan saja + Ekspor/Impor data + PWA (bisa di-install di HP) + bagian air minum dihapus.
+2. (sedang dikerjakan) Online di **GitHub Pages** (repo publik `tracker-olahraga`). Belum pakai Vercel.
+3. Nanti: akun & database sungguhan pakai **Supabase** (gratis); dokumen `log` tetap formatnya.
+4. Nanti: berbagi ke orang lain, opsional Play Store (bungkus PWA dengan Capacitor).
+
+Tambahan sejak v2.5 (belum dipasang ke artifact):
+- Layar login **tampilan saja**: profil di localStorage `dt2:profile` = `{name, in}`. Tombol Google "segera hadir".
+- Panel "Akun & data": Ekspor (unduh/salin JSON `{app, format:1, exportedAt, log}`), Impor (pratinjau dulu,
+  lalu ganti data), cadangan otomatis sebelum impor di `dt2:backup` = `{at, log}`.
+- PWA: `manifest.webmanifest`, `sw.js`, `icon-192.png`, `icon-512.png`. `setupPWA()` hanya aktif kalau
+  halaman dibuka langsung lewat http(s), bukan di dalam artifact. Aplikasinya sendiri tetap satu file `index.html`;
+  file-file PWA itu hanya pelengkap untuk install.
+- Bagian air minum dihapus dari tampilan atas permintaan pengguna. Field `water` tetap disimpan dan bonus XP air
+  dari hari-hari lama tetap dihitung di `dayXP()`, supaya total XP tidak turun.
+
+## Cara mencoba di komputer
+Buka `index.html` langsung di browser. Di luar claude.ai, `window.claude` tidak ada, jadi aplikasi
+otomatis memakai localStorage browser (status di pojok kiri atas: "Tersimpan di browser ini").
+Itu data uji coba, bukan data asli pengguna. Untuk menguji PWA/service worker perlu server http lokal
+(komputer ini tidak punya Python/Node; pakai server kecil PowerShell `HttpListener`).
+
+## Aturan wajib (supaya data pengguna tidak hilang)
+1. **Format data harus tetap kompatibel.** Dokumen `log` disimpan di `data/users/<id>` dengan bentuk:
+   `{ start: "YYYY-MM-DD", days: { "YYYY-MM-DD": { done: {id: true}, pushups: n, water: n, steps: n, extra: {id: angka} } } }`
+   - Field baru BOLEH ditambah.
+   - Field lama, nama field, dan ID quest yang sudah ada (mis. `pedal10`, `sq`, `rdl`, `grip`, `curl`, `run`) JANGAN diubah atau dihapus.
+     Kalau ID diganti, centang lama pengguna tidak terbaca lagi.
+2. **Jangan ubah cara penyimpanan** (`initStore`, `readRef`, `save`, `prune`, kunci localStorage `'dt2:'`)
+   kecuali pengguna memintanya secara eksplisit. `prune()` harus tetap menyimpan hari yang punya data di field baru.
+3. Data dari database bisa datang dalam keadaan terkunci (read-only), jadi selalu `clone()` sebelum diubah.
+4. Sebelum menyebut selesai: cek tidak ada error di console, dan bandingkan total XP sebelum/sesudah perubahan
+   pada data contoh yang sama. Kalau aturan XP memang sengaja diubah, jelaskan ke pengguna.
+5. Aplikasinya tetap satu file `index.html` (file PWA boleh jadi pelengkap). Jangan tambah dependensi luar kecuali pengguna setuju.
+
+## Alur kerja yang disepakati
+- Fitur baru dicoba dulu, pengguna mereview, baru dijadikan versi utama.
+- Pengguna lebih suka **ditanya dulu** sebelum Claude membangun sesuatu yang besar.
+- Kalau pengguna bertanya "bisa ga …?", jawab pertanyaannya dulu; jangan langsung mengerjakan.
+- Pemasangan ke artifact versi utama dilakukan pengguna lewat chat Claude di claude.ai (lihat `CLAUDE.local.md`).
+  Claude Code tidak perlu (dan sebaiknya tidak) mencoba memasang ke artifact sendiri.
+
+## Isi aplikasi
+- Kiri: peta anatomi depan & belakang, 12 kelompok otot dengan level masing-masing.
+- Kanan: HUD level/gelar/streak, quest harian sesuai jadwal mingguan (`SCH`), Mading Quest opsional (`BOARD`)
+  + tantangan mingguan (`WEEKLY`), push-up harian (target naik per minggu, `PUSH`), langkah dari smartwatch
+  (dianggap perkiraan, XP per tingkat `STEP_TIERS`), ringkasan minggu ini, panel Akun & data.
+- XP total selalu dihitung ulang dari data (`totals()`), tidak disimpan.
+- Isi latihan disesuaikan dengan kondisi & alat pengguna — lihat `CLAUDE.local.md`.
+
+## Ide yang belum dikerjakan
+- Di tampilan HP, pindahkan quest ke atas gambar anatomi.
+- Nanti mungkin dibagikan ke orang lain lewat link.
