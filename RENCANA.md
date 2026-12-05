@@ -1,0 +1,96 @@
+# Rencana Pengembangan — Tracker Olahraga Level Up
+
+Catatan rencana bersama. Diperbarui setiap kali ada keputusan baru.
+Terakhir diperbarui: 5 Desember 2026.
+
+## Prinsip
+
+- **Untuk pemakaian pribadi dulu.** Belum ada rencana dibagikan ke publik.
+- **Tapi dibangun dengan cara yang benar sejak awal** kalau biayanya kecil: keamanan data, cara kerja (workflow),
+  dan struktur data dibuat sehingga nanti *bisa* dibagikan tanpa harus membangun ulang.
+- Hal yang **hanya** perlu kalau dibagikan (kebijakan privasi, onboarding untuk orang lain, Play Store, dll.)
+  ditunda sampai benar-benar ingin dibagikan.
+- **Langkah kecil.** Satu langkah selesai dan dicoba dulu, baru lanjut.
+- **Gratis.** Tidak ada biaya kecuali pengguna memutuskan sendiri (mis. domain atau Play Store).
+
+## Posisi sekarang
+
+| Sudah ada | Keterangan |
+|---|---|
+| ✅ Online | https://marchimo.github.io/tracker-olahraga/ (GitHub Pages, otomatis dari branch `main`) |
+| ✅ Bisa di-install di HP & jalan offline | PWA |
+| ✅ Login tampilan | Belum akun sungguhan |
+| ✅ Ekspor / impor data | Cadangan manual |
+| ⚠️ Data per browser | Ganti browser/HP = data beda. Ini yang diselesaikan di Fase 2 |
+
+## Cara kerja (workflow)
+
+```
+Ide / permintaan pengguna
+  → Claude kerjakan di branch baru (bukan langsung di main)
+  → Uji dengan data contoh: tidak ada error, total XP tidak berubah tanpa sengaja
+  → Pengguna review (di komputer, dan di HP kalau perlu)
+  → Setuju → gabung ke main → otomatis online ±1 menit
+  → Catat di "Riwayat versi" di bawah
+  → Ada masalah → kembali ke versi sebelumnya
+```
+
+- **`main`** = versi yang dipakai sehari-hari. Hanya berubah setelah direview.
+- **Branch fitur** (mis. `fitur-akun`) = meja kerja. Kalau gagal, dibuang tanpa merusak apa pun.
+- **Data contoh** dipakai untuk menguji. Data asli tidak pernah disentuh selama pengembangan.
+- **Jangan edit langsung di GitHub.** Bisa, tapi perubahan langsung dipakai tanpa diuji.
+
+## Peta jalan
+
+### Fase 1 — Fondasi ✅ (sebagian besar selesai)
+- [x] Cadangan v2.5 di git
+- [x] Login tampilan, ekspor/impor, PWA
+- [x] Hapus bagian air minum
+- [x] Online di GitHub Pages
+- [ ] Nomor versi tampil di aplikasi + riwayat versi di file ini
+
+### Fase 2 — Akun & database sungguhan ⬅️ **SEKARANG**
+Tujuan: login di HP/browser mana pun, datanya sama.
+
+Layanan: **Supabase** (gratis; login + database Postgres). Login: **email + password** (paling simpel untuk pribadi;
+login Google bisa ditambah belakangan).
+
+Langkah kecil:
+1. [x] Pengguna membuat akun Supabase (bisa login pakai GitHub) dan satu proyek. Claude memandu.
+2. [x] Siapkan tabel data + aturan keamanan (setiap akun hanya bisa membaca/mengubah datanya sendiri).
+3. [ ] Di branch `fitur-akun`: layar login tampilan diganti login sungguhan (daftar, masuk, keluar). ⏳ Menunggu review pengguna.
+       Keputusan: pakai library Supabase dari CDN (versi dikunci 2.50.0). "Lupa password" ditunda.
+4. [ ] Sinkron data: tersimpan di server, tetap bisa dipakai offline, otomatis tersinkron saat online.
+       Data yang sudah ada di browser dipindah ke akun saat pertama login.
+5. [ ] Pengguna review → gabung ke `main` → online.
+6. [ ] Pindahkan data asli dari artifact claude.ai ke akun pengguna.
+7. [ ] Setelah stabil: artifact claude.ai tidak dipakai lagi untuk mencatat.
+
+Yang perlu diketahui:
+- Kunci "anon" Supabase memang boleh terlihat di kode publik. Keamanannya dijaga oleh aturan di langkah 2.
+- Proyek Supabase gratis "tidur" kalau 1 minggu tidak dipakai. Dengan pemakaian harian ini tidak masalah;
+  kalau terjadi, cukup dibangunkan dari dashboard Supabase.
+- Format data `log` tetap sama, jadi XP dan level tidak berubah.
+
+### Fase 3 — Fitur pribadi tambahan (urutan ditentukan pengguna)
+- Rencana fitur dari pengguna (akan ditulis di sini)
+- Tampilan HP: quest di atas gambar anatomi
+- Halaman progres: grafik XP per minggu, berat badan
+- Pengaturan: target push-up, jadwal mingguan, quest sendiri
+- Pengingat harian
+- Tempat uji untuk HP (link uji per branch via Vercel) + database uji terpisah, kalau mulai sering berubah
+
+### Fase 4 — Kalau suatu saat ingin dibagikan (ditunda)
+- Onboarding untuk pengguna baru, kebijakan privasi, hapus akun
+- Pemantauan error
+- Opsional berbayar: domain sendiri, Play Store
+
+## Pembagian peran
+- **Pengguna (pemilik):** ide & prioritas, review, uji di HP, membuat akun layanan (GitHub, Supabase), menyetujui rilis.
+- **Claude:** menulis kode, menguji, menjaga data aman, mengunggah, memperbarui file ini.
+
+## Riwayat versi
+| Versi | Tanggal | Perubahan |
+|---|---|---|
+| v2.5 | — | Versi awal dari artifact claude.ai |
+| v2.6 | 5 Des 2026 | Login tampilan, ekspor/impor data, bisa di-install (PWA), bagian air minum dihapus, online di GitHub Pages |

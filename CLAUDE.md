@@ -49,6 +49,18 @@ Itu data uji coba, bukan data asli pengguna. Untuk menguji PWA/service worker pe
 4. Sebelum menyebut selesai: cek tidak ada error di console, dan bandingkan total XP sebelum/sesudah perubahan
    pada data contoh yang sama. Kalau aturan XP memang sengaja diubah, jelaskan ke pengguna.
 5. Aplikasinya tetap satu file `index.html` (file PWA boleh jadi pelengkap). Jangan tambah dependensi luar kecuali pengguna setuju.
+   Dependensi luar yang SUDAH disetujui: library Supabase `@supabase/supabase-js@2.50.0` dari jsDelivr (versi dikunci,
+   di-cache oleh `sw.js`). Kalau versinya diganti, ganti juga di `sw.js` tidak perlu (prefix sama), tapi naikkan `CACHE`.
+
+## Akun & database (Supabase)
+- Proyek Supabase: `mpdufowwscpkmsvrzgsr` (region Tokyo, paket gratis). Kunci di `index.html` adalah kunci
+  **publishable** (aman publik). JANGAN pernah menaruh secret/service_role key di repo.
+- SQL yang sudah dijalankan ada di folder `supabase/` (urut nomor). Perubahan database baru = file SQL baru berikutnya.
+- Tabel `public.logs` (user_id, data jsonb, updated_at), RLS aktif: setiap akun hanya baris miliknya.
+  Izin Data API hanya untuk role `authenticated`; `anon` ditolak (sudah dicek).
+- Login: email + password, konfirmasi email WAJIB (Site URL = alamat GitHub Pages; redirect lokal `http://localhost:8765/**`).
+- Mode tanpa akun (`PROFILE.mode = 'tamu'`) dan mode offline tetap harus jalan. Di artifact claude.ai/file lokal,
+  Supabase tidak dimuat sama sekali.
 
 ## Alur kerja yang disepakati
 - Fitur baru dicoba dulu, pengguna mereview, baru dijadikan versi utama.
