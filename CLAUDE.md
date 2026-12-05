@@ -15,7 +15,9 @@ yang tidak diunggah. Jangan menyalin isinya ke file yang ikut di-commit, termasu
 ## Arah baru (disepakati Desember 2026): berjalan sendiri di luar artifact
 Pengguna masih awam dan ingin jalur **paling simpel & gratis**. Rencana bertahap:
 1. (selesai) Login tampilan saja + Ekspor/Impor data + PWA (bisa di-install di HP) + bagian air minum dihapus.
-2. (sedang dikerjakan) Online di **GitHub Pages** (repo publik `tracker-olahraga`). Belum pakai Vercel.
+2. (selesai) Online di **GitHub Pages**: https://marchimo.github.io/tracker-olahraga/
+   (repo publik github.com/marchimo/tracker-olahraga, branch `main`, folder root). Setiap `git push` ke `main`
+   otomatis memperbarui situs dalam ±1 menit. Kalau `sw.js`/file cache berubah, naikkan nama `CACHE` di `sw.js`.
 3. Nanti: akun & database sungguhan pakai **Supabase** (gratis); dokumen `log` tetap formatnya.
 4. Nanti: berbagi ke orang lain, opsional Play Store (bungkus PWA dengan Capacitor).
 
