@@ -75,6 +75,15 @@ Itu data uji coba, bukan data asli pengguna. Untuk menguji PWA/service worker pe
 - Pemasangan ke artifact versi utama dilakukan pengguna lewat chat Claude di claude.ai (lihat `CLAUDE.local.md`).
   Claude Code tidak perlu (dan sebaiknya tidak) mencoba memasang ke artifact sendiri.
 
+## Program latihan bisa diedit (v2.8)
+- Field baru `log.program = {quests:{id:{t,d,xp,m}}, sched:[{from:"YYYY-MM-DD", days:{0..6:{n,fast,q:[id]}}}]}`.
+  `prune()` ikut menyimpannya. Tanpa `program` aplikasi memakai `SCH` + `'move'` seperti dulu.
+- `schedDay(dow, date)` / `schedFor(date)` memilih versi jadwal terbaru yang `from <= date`; `questOf(id)` = `program.quests[id]` atau `Q[id]`.
+- Simpan dari Pengaturan selalu membuat/mengganti versi `from = hari ini` → riwayat & XP hari lama tidak berubah.
+- Latihan yang sudah dipakai sebelum hari ini (`questLocked`) tidak boleh berubah XP/otot di tempat: dibuat id baru
+  (yang lama diberi `old:true`). Ganti nama/keterangan boleh di tempat.
+- Impor/ekspor program memakai JSON berbahasa Indonesia (`hari`, `latihan`, `nama`, `ringan`, `keterangan`, `xp`, `otot`).
+
 ## Isi aplikasi
 - Kiri: peta anatomi depan & belakang, 12 kelompok otot dengan level masing-masing.
 - Kanan: HUD level/gelar/streak, quest harian sesuai jadwal mingguan (`SCH`), Mading Quest opsional (`BOARD`)

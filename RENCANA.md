@@ -80,7 +80,24 @@ Yang perlu diketahui:
 - Format data `log` tetap sama, jadi XP dan level tidak berubah.
 
 ### Fase 3 — Fitur pribadi tambahan (urutan ditentukan pengguna)
-- Rencana fitur dari pengguna (akan ditulis di sini)
+**Ide 1 — Program latihan bisa diedit** (v2.8 dibangun di branch `fitur-program`, menunggu review pengguna)
+- Menu Pengaturan ala aplikasi umum: Profil, Akun, Program latihan, Data.
+- Jadwal mingguan & daftar latihan bisa diedit satu per satu atau impor/ekspor JSON.
+- XP latihan: diisi bebas oleh pengguna, dengan bantuan hitung **XP = durasi (menit) × RPE (1–10) ÷ 2**
+  (session-RPE; terkalibrasi dengan XP jadwal lama). Tanpa batas maksimal untuk sementara. ✅ disepakati
+  Bantu hitung punya 2 cara: **Durasi** (menit) atau **Set & rep** (durasi diperkirakan = set × rep × detik per rep
+  + istirahat di antara set; detik per rep bawaan 3). ✅ disepakati
+- Riwayat & XP hari lama tidak boleh ikut berubah: perubahan jadwal **berlaku mulai hari ini**. ✅ disepakati
+  Rancangan teknis: jadwal disimpan berversi (`from` tanggal); latihan yang sudah dipakai tidak diubah XP/ototnya —
+  mengubah XP/otot membuat latihan versi baru. Disimpan sebagai field baru di dokumen `log` (`prune()` harus ikut menyimpannya).
+- Nanti: tantangan berisi latihan dasar sebagai patokan (benchmark) kemampuan.
+
+**Ide 2 — Menu Diet**
+- Dua menu utama: Latihan (tampilan sekarang) dan Diet. Anatomi tetap ada.
+- Kalkulator BMI & kebutuhan kalori harian (pakai tinggi & berat dari Profil; berat bisa diperbarui berkala).
+- Input kalori makan 1–3 + snack, dan air minum (field `water` lama masih tersimpan, bisa dipakai lagi).
+
+Lainnya:
 - Tampilan HP: quest di atas gambar anatomi
 - Halaman progres: grafik XP per minggu, berat badan
 - Pengaturan: target push-up, jadwal mingguan, quest sendiri

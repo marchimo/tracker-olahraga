@@ -140,6 +140,54 @@ body.locked .app{display:none}
 .io textarea{width:100%;min-height:110px;font:12px/1.4 ui-monospace,Consolas,monospace;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px;resize:vertical}
 .io .acct-btns{margin-top:8px}
 .warn{color:var(--hot);font-weight:700}
+/* ---- menu atas & pengaturan ---- */
+.topnav{max-width:1100px;margin:0 auto;padding:14px 14px 0;display:flex;gap:8px;align-items:center}
+.tab{border:1px solid var(--line);background:var(--panel);color:var(--mute);border-radius:99px;padding:7px 14px;font:inherit;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+.tab.on{color:var(--ink);border-color:var(--acc);background:rgba(74,222,128,.12)}
+.tab.soon{opacity:.6}
+.tab small{font-size:11px;font-weight:600}
+.settings{max-width:1100px;margin:0 auto;padding:16px 14px 60px;display:grid;grid-template-columns:220px 1fr;gap:16px;align-items:start}
+body.locked .topnav,body.locked .settings,body:not(.set-open) .settings{display:none}
+body.set-open .app{display:none}
+.setnav{display:flex;flex-direction:column;gap:4px;padding:8px}
+.snav{text-align:left;border:0;background:none;color:var(--mute);font:inherit;font-weight:700;padding:10px 12px;border-radius:10px;cursor:pointer}
+.snav.on{background:var(--panel2);color:var(--ink)}
+.setnav .ver{padding:8px 12px 2px}
+@media(max-width:860px){.settings{grid-template-columns:1fr}.setnav{flex-direction:row;flex-wrap:wrap}.setnav .ver{display:none}.snav{padding:8px 10px}}
+@media(max-width:420px){.tab{padding:6px 10px;font-size:13px}.tab small{display:none}}
+.setbody{min-width:0}
+.notice{background:rgba(250,204,21,.08);border:1px solid #6b5a1e;color:#fde68a;border-radius:10px;padding:8px 12px;font-size:13px;margin:12px 0}
+.dchips{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.dchip{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:10px;padding:6px 4px;cursor:pointer;font:inherit;min-width:0}
+.dchip b{display:block;font-size:13px}
+.dchip span{display:block;font-size:10px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dchip.on{border-color:var(--acc2);background:rgba(250,204,21,.1)}
+.dform{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:10px}
+.lb{display:block;font-size:12px;color:var(--mute);font-weight:600;margin-bottom:4px}
+.chkl{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;cursor:pointer;padding-bottom:9px}
+.chkl input{width:20px;height:20px;accent-color:var(--acc)}
+.field.sm{font-size:15px;padding:8px 10px}
+select.field{cursor:pointer}
+.exrow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--panel2);margin-bottom:6px;border:1px solid transparent}
+.exrow.editing{border-color:var(--acc)}
+.exrow .tx{flex:1;min-width:0}
+.exrow .tx div:first-child{font-weight:600}
+.exrow .tags{font-size:11px;color:var(--mute);margin-top:2px}
+.exrow .xp{font-size:12px;font-weight:800;color:var(--acc2);white-space:nowrap}
+.sb{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;width:32px;height:32px;cursor:pointer;font-size:14px;padding:0}
+.sb:disabled{opacity:.3;cursor:default}
+.editor{background:var(--panel2);border:1px solid var(--acc);border-radius:12px;padding:12px;margin:4px 0 10px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:10px}
+.mchips{display:flex;flex-wrap:wrap;gap:6px}
+.mchip{border:1px solid var(--line);background:var(--panel);color:var(--mute);border-radius:99px;padding:5px 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.mchip.on{border-color:var(--acc);color:var(--acc);background:rgba(74,222,128,.12)}
+.calc{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:8px}
+.cres{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:14px}
+.cres b{font-size:18px;color:var(--acc2)}
+.pbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;padding:10px 12px;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}
+.pbar.dirty{border-color:var(--acc2);position:sticky;bottom:8px}
+@media(max-width:520px){.exrow{flex-wrap:wrap}.exrow .tx{flex:1 1 calc(100% - 80px)}.exbtns{width:100%;justify-content:flex-end}}
 </style>
 </head>
 <body class="locked">
@@ -151,6 +199,7 @@ body.locked .app{display:none}
     <div id="lbox"><div class="note">Memuat…</div></div>
   </div>
 </div>
+<nav class="topnav" id="topnav"></nav>
 <div class="app">
   <aside class="panel left">
     <div class="row between"><h1>Anatomi</h1><span class="status" id="status">Menyambungkan…</span></div>
@@ -170,9 +219,9 @@ body.locked .app{display:none}
     <section class="panel" id="push"></section>
     <section class="panel" id="week"></section>
     <section class="panel" id="steps"></section>
-    <section class="panel" id="acct"></section>
   </main>
 </div>
+<div class="settings" id="settings"></div>
 
 <script>
 "use strict";
@@ -269,7 +318,26 @@ const roundSteps = n => Math.round((n||0)/100)*100;
 const fmtNum = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
 const fmtDec = n => String(Math.round(n*10)/10).replace('.',',');
 const TITLES = [[1,'Pemula'],[3,'Rookie Rumahan'],[5,'Pejuang Pagi'],[8,'Atlet Rumahan'],[12,'Mesin Disiplin'],[16,'Legenda']];
-const mainQuests = date => [...SCH[parse(date).getDay()].q, 'move'];
+/* ---------- program latihan (bisa diedit, berversi) ----------
+   Disimpan di field baru LOG.program = {
+     quests: { id: {t, d, xp, m:[otot]} },              // latihan buatan sendiri / nama yang diubah
+     sched:  [ {from:'YYYY-MM-DD', days:{0..6: {n, fast, q:[id]}}} ]   // jadwal per tanggal mulai berlaku
+   }
+   Tanggal sebelum versi pertama tetap memakai jadwal bawaan (SCH + 'move'), jadi riwayat & XP lama tidak berubah.
+   XP/otot latihan yang sudah pernah dipakai tidak diubah di tempat: mengubahnya membuat latihan (id) baru. */
+const DAY_ORDER = [1,2,3,4,5,6,0];
+const isBoardId = id => BOARD.some(b=>b.id===id);
+const progOf = log => (log && log.program && typeof log.program === 'object') ? log.program : null;
+function questOf(id){ const p = progOf(LOG); return (p && p.quests && p.quests[id]) || Q[id] || null; }
+const defaultDay = dow => { const s = SCH[dow]; return {n:s.n, fast:!!s.fast, q:[...s.q, 'move']}; };
+// Isi hari (dow) yang berlaku pada tanggal `date`: versi terbaru yang sudah mulai berlaku dan punya hari itu.
+function schedDay(dow, date){
+  const p = progOf(LOG); let v = null;
+  if (p && Array.isArray(p.sched)) for (const s of p.sched) if (s && s.days && s.days[dow] && s.from <= date && (!v || s.from >= v.from)) v = s;
+  return v ? v.days[dow] : defaultDay(dow);
+}
+const schedFor = date => schedDay(parse(date).getDay(), date);
+const mainQuests = date => (schedFor(date).q || []).filter(id => questOf(id) && !isBoardId(id));
 const countXP = (b,n) => Math.round(Math.min(n||0, b.cap)*b.per);
 const boardXP = (b,d) => b.type==='check' ? (d.done&&d.done[b.id] ? b.xp : 0) : countXP(b, d.extra&&d.extra[b.id]);
 const boardDone = (b,d) => !!d && (b.type==='check' ? !!(d.done&&d.done[b.id]) : (d.extra&&d.extra[b.id]>0));
@@ -316,6 +384,7 @@ async function initStore(){
 const hasExtra = d => !!d.extra && Object.values(d.extra).some(v=>v>0);
 function prune(){
   const out = {start:LOG.start, days:{}};
+  if (progOf(LOG)) out.program = LOG.program;   // program latihan buatan pengguna (field baru v2.8)
   for (const [k,d] of Object.entries(LOG.days)){
     if (Object.values(d.done||{}).some(Boolean) || d.pushups>0 || d.water>0 || d.steps>0 || hasExtra(d)) out.days[k] = d;
   }
@@ -359,7 +428,8 @@ function dayXP(date, d){
   if (!d) return res;
   const add = (ms, x) => ms.forEach(k=>res.m[k] = (res.m[k]||0) + x);
   for (const id of mainQuests(date)){
-    if (d.done && d.done[id] && Q[id]){ res.xp += Q[id].xp; add(Q[id].m, Q[id].xp); }
+    const q = questOf(id);
+    if (d.done && d.done[id] && q){ res.xp += q.xp; add(q.m, q.xp); }
   }
   for (const b of BOARD){ const x = boardXP(b,d); if (x){ res.xp += x; add(b.m, x); } }
   if (d.pushups > 0){ res.xp += d.pushups; add(PUSH_M, d.pushups); }
@@ -499,7 +569,9 @@ function renderLeft(){
   const info = $('#info'); info.replaceChildren();
   if (S.sel){
     const g = S.sel, xp = T.m[g], L = mLevel(xp);
-    const by = Object.values(Q).filter(q=>q.m.includes(g)).map(q=>q.t.split(' — ')[0].split(':')[0]);
+    const ids = new Set(); const mon = mondayOf(TODAY);
+    for (let i=0;i<7;i++) mainQuests(addDays(mon,i)).forEach(id=>ids.add(id));   // latihan di jadwal minggu ini
+    const by = [...new Set([...ids].map(questOf).filter(q=>q.m.includes(g)).map(q=>q.t.split(' — ')[0].split(':')[0]))];
     BOARD.filter(b=>b.m.includes(g)).forEach(b=>by.push(b.t));
     if (PUSH_M.includes(g)) by.unshift('Push-up');
     info.append(h('b',{}, MUSCLES[g]+' · Lv '+L), h('div',{class:'sub'}, xp+' XP · '+(mNext(L)-xp)+' XP lagi ke Lv '+(L+1)),
@@ -526,7 +598,7 @@ function renderHud(){
   );
 }
 function renderDay(){
-  const date = S.date, sch = SCH[parse(date).getDay()], d = getDay(date);
+  const date = S.date, sch = schedFor(date), d = getDay(date);
   const main = mainQuests(date), doneN = main.filter(id=>d.done[id]).length;
   const el = $('#day'); el.replaceChildren();
   el.append(h('div',{class:'datebar',style:'margin-bottom:12px'},
@@ -538,14 +610,14 @@ function renderDay(){
     h('div',{}, h('h2',{style:'margin:0'}, 'Quest: '+sch.n), h('div',{class:'sub'}, sch.fast ? 'Hari puasa — olahraga ringan sebelum buka' : 'Olahraga pagi sebelum makan pertama')),
     h('span',{class:'chip g'}, doneN+'/'+main.length)));
   const quest = (id) => {
-    const q = Q[id], on = !!d.done[id];
+    const q = questOf(id), on = !!d.done[id];
     return h('label',{class:'q'+(on?' done':'')},
       h('input',{type:'checkbox',checked:on,onchange:e=>{
         const before = totals().xp;
         d.done[id] = e.target.checked; save(); render();
         if (e.target.checked) award(before);
       }}),
-      h('div',{class:'tx'}, h('div',{}, q.t), h('div',{class:'tags'}, q.m.map(m=>MUSCLES[m]).join(' · '))),
+      h('div',{class:'tx'}, h('div',{}, q.t), h('div',{class:'tags'}, (q.d ? q.d+' · ' : '')+q.m.map(m=>MUSCLES[m]).join(' · '))),
       h('span',{class:'xp'}, '+'+q.xp+' XP'));
   };
   main.forEach(id=>el.append(quest(id)));
@@ -658,7 +730,7 @@ function renderWeek(){
   let sSum = 0, sDays = 0;
   for (let i=0;i<7;i++){ const dd = LOG.days[addDays(mon,i)]; if (dd && dd.steps>0){ sSum += dd.steps; sDays++; } }
   el.append(g, h('div',{class:'sub',style:'margin-top:8px'}, 'Total minggu ini: '+wxp+' XP'+(wb ? ' + '+wb+' XP tantangan mingguan' : '')+'. Hijau pekat = hari sempurna.'),
-    sDays ? h('div',{class:'sub',style:'margin-top:2px'}, '👟 Rata-rata ≈ '+fmtNum(roundSteps(sSum/sDays))+' langkah/hari ('+sDays+' hari diisi)') : null);
+    sDays ? h('div',{class:'sub',style:'margin-top:2px'}, '👟 Rata-rata ≈ '+fmtNum(roundSteps(sSum/sDays))+' langkah/hari ('+sDays+' hari diisi)') : '');
 }
 function render(){
   try{ renderHud(); renderDay(); renderBoard(); renderWeek(); renderSteps(); renderLeft(); }
@@ -876,11 +948,11 @@ async function initAuth(){
 const SYNC = {uid:null, ready:false, busy:false, again:false, rev:0, starting:false, lastPull:0};
 let SYNCST = lsGet('sync') || {};
 const syncSave = () => lsSet('sync', SYNCST);
-const isEmptyLog = l => !l || !l.days || Object.keys(l.days).length === 0;
+const isEmptyLog = l => !l || ((!l.days || Object.keys(l.days).length === 0) && !progOf(l));
 const canon = x => x && typeof x === 'object'
   ? (Array.isArray(x) ? '['+x.map(canon).join(',')+']' : '{'+Object.keys(x).sort().map(k=>JSON.stringify(k)+':'+canon(x[k])).join(',')+'}')
   : JSON.stringify(x);
-const sameLog = (a,b) => canon((a&&a.days)||{}) === canon((b&&b.days)||{});
+const sameLog = (a,b) => canon((a&&a.days)||{}) === canon((b&&b.days)||{}) && canon(progOf(a)) === canon(progOf(b));
 function markLocalChange(){
   if (store.mode === 'cloud') return;
   SYNC.rev++;
@@ -1021,6 +1093,7 @@ function parseImport(text){
   if (log.start != null && !isDate(log.start)) throw new Error('Tanggal mulai tidak dikenali.');
   const out = clone(log);
   for (const d of Object.values(out.days)) if (!d.done || typeof d.done !== 'object') d.done = {};
+  if (out.program != null) checkProgram(out.program);
   return out;
 }
 function downloadText(text, name){
@@ -1045,21 +1118,28 @@ function doImport(log){
   save(); render(); renderAcct();
   toast('Data berhasil diimpor');
 }
-function renderAcct(){
-  const el = $('#acct'); if (!el) return; el.replaceChildren();
+// Akun & data sekarang ada di halaman Pengaturan. renderAcct() dipanggil dari banyak tempat: cukup gambar ulang Pengaturan.
+function renderAcct(){ if (SET.open) renderSettings(); }
+function acctView(el){
   const name = PROFILE && PROFILE.name || 'Tamu';
   const akun = PROFILE && PROFILE.mode === 'akun';
-  const backup = lsGet('backup');
-  const toggle = m => { IO.mode = IO.mode===m ? null : m; IO.pending = null; IO.msg = ''; renderAcct(); };
   el.append(
-    h('div',{class:'row between'}, h('h2',{style:'margin:0'},'⚙️ Akun & data'),
-      h('button',{class:'btn',style:'padding:6px 12px',onclick:logout},'Keluar')),
+    h('h2',{},'🔐 Akun'),
     h('div',{class:'sub'}, 'Masuk sebagai ', h('b',{style:'color:var(--ink)'}, name),
       akun ? ' · '+PROFILE.email : ' · tanpa akun'),
     h('div',{class:'sub',style:'margin-top:2px'}, akun
       ? 'Data tersimpan di akunmu dan sama di semua perangkat tempat kamu masuk. Saat offline, perubahan dikirim begitu online lagi.'
       : 'Data hanya tersimpan di perangkat & browser ini.'),
-    akun ? h('button',{class:'btn',style:'margin-top:8px;padding:6px 12px',onclick:()=>{ SYNC.lastPull = Date.now(); syncNow(false); }},'🔄 Sinkron sekarang') : null,
+    h('div',{class:'acct-btns'},
+      akun ? h('button',{class:'btn',onclick:()=>{ SYNC.lastPull = Date.now(); syncNow(false); }},'🔄 Sinkron sekarang') : null,
+      h('button',{class:'btn',onclick:logout},'Keluar')));
+}
+function dataView(el){
+  const backup = lsGet('backup');
+  const toggle = m => { IO.mode = IO.mode===m ? null : m; IO.pending = null; IO.msg = ''; renderAcct(); };
+  el.append(
+    h('h2',{},'💾 Data'),
+    h('div',{class:'sub'}, 'Cadangkan atau pindahkan semua data latihan (termasuk program latihan) lewat file.'),
     h('div',{class:'acct-btns'},
       h('button',{class:'btn'+(IO.mode==='export'?' pri':''),onclick:()=>toggle('export')},'⬇️ Ekspor data'),
       h('button',{class:'btn'+(IO.mode==='import'?' pri':''),onclick:()=>toggle('import')},'⬆️ Impor data'),
@@ -1110,7 +1190,374 @@ function renderAcct(){
         h('button',{class:'btn pri',style:'margin-bottom:8px',onclick:()=>file.click()},'Pilih file…'),
         ta,
         h('div',{class:'acct-btns'}, h('button',{class:'btn',onclick:()=>{ if (ta.value.trim()) check(ta.value, 'teks yang ditempel'); }},'Periksa data')),
-        IO.msg ? h('div',{class:'warn',style:'margin-top:8px;font-size:13px'}, IO.msg) : null);
+        IO.msg ? h('div',{class:'warn',style:'margin-top:8px;font-size:13px'}, IO.msg) : '');
+    }
+  }
+}
+
+/* ---------- halaman Pengaturan ---------- */
+const APP_VERSION = '2.8';
+const DAY_KEYS = ['minggu','senin','selasa','rabu','kamis','jumat','sabtu'];
+const RPE = ['', 'Sangat ringan, hampir tanpa usaha', 'Ringan, bisa ngobrol santai', 'Ringan, napas sedikit naik',
+  'Sedang, mulai berkeringat', 'Sedang, masih bisa bicara kalimat pendek', 'Agak berat, bicara mulai sulit',
+  'Berat, masih kuat 2–3 rep lagi', 'Sangat berat, masih kuat 1–2 rep lagi', 'Hampir maksimal, mungkin 1 rep lagi',
+  'Maksimal, tidak bisa 1 rep pun lagi'];
+const SET = {open:false, tab:'program', dow:parse(TODAY).getDay(), draft:null, edit:null, add:false, pio:null, ppend:null, pmsg:''};
+const SET_TABS = [['profil','👤 Profil'],['akun','🔐 Akun'],['program','🏋️ Program latihan'],['data','💾 Data']];
+const numIn = v => Number(String(v==null?'':v).trim().replace(',','.'));
+
+function openSettings(tab){
+  if (tab) SET.tab = tab;
+  SET.open = true; document.body.classList.add('set-open');
+  renderNav(); renderSettings(); window.scrollTo(0,0);
+}
+function closeSettings(){
+  if (SET.draft && SET.draft.dirty && !confirm('Perubahan program latihan belum disimpan. Buang perubahan itu?')) return;
+  SET.draft = null; SET.edit = null; SET.add = false; SET.pio = null; SET.ppend = null;
+  SET.open = false; document.body.classList.remove('set-open');
+  renderNav(); render(); window.scrollTo(0,0);
+}
+function renderNav(){
+  const el = $('#topnav'); if (!el) return;
+  el.replaceChildren(
+    h('button',{class:'tab'+(SET.open?'':' on'),onclick:()=>{ if (SET.open) closeSettings(); }},'🏋️ Latihan'),
+    h('button',{class:'tab soon',onclick:()=>toast('Menu Diet segera hadir')},'🥗 Diet', h('small',{},' · segera')),
+    h('span',{style:'flex:1'}),
+    h('button',{class:'tab'+(SET.open?' on':''),'aria-label':'Pengaturan',onclick:()=>{ if (!SET.open) openSettings(); }},'⚙️ Pengaturan'));
+}
+function renderSettings(){
+  const el = $('#settings'); if (!el) return;
+  const nav = h('nav',{class:'panel setnav'},
+    SET_TABS.map(([k,t])=>h('button',{class:'snav'+(SET.tab===k?' on':''),onclick:()=>{ SET.tab = k; renderSettings(); }}, t)),
+    h('div',{class:'sub ver'},'Versi '+APP_VERSION));
+  const body = h('section',{class:'panel setbody'});
+  try{
+    if (SET.tab==='profil') body.append(h('h2',{},'👤 Profil'),
+      h('div',{class:'sub'},'Segera hadir (v2.9): nama, tinggi & berat badan yang bisa diperbarui berkala. Nanti dipakai juga oleh menu Diet.'));
+    else if (SET.tab==='akun') acctView(body);
+    else if (SET.tab==='data') dataView(body);
+    else programView(body);
+  }catch(e){ body.replaceChildren(h('b',{},'Terjadi kesalahan'), h('div',{class:'sub'}, String(e&&e.message||e))); }
+  el.replaceChildren(nav, body);
+}
+
+/* --- program latihan: draf diedit dulu, baru disimpan sebagai versi yang berlaku mulai hari ini --- */
+function startDraft(){
+  const p = progOf(LOG), week = {};
+  for (let dow=0; dow<7; dow++) week[dow] = clone(schedDay(dow, TODAY));
+  SET.draft = {week, quests:clone((p && p.quests) || {}), dirty:false, repl:{}};   // repl: id lama → id versi baru
+}
+const draftQuest = id => (SET.draft && SET.draft.quests[id]) || Q[id] || null;
+function newQuestId(){
+  let id;
+  do id = 'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+  while (Q[id] || isBoardId(id) || (SET.draft && SET.draft.quests[id]));
+  return id;
+}
+// Latihan "terkunci" = sudah pernah dipakai sebelum hari ini. XP/ototnya tidak boleh berubah di tempat.
+function questLocked(id){
+  if (Q[id]) return true;
+  const p = progOf(LOG);
+  if (p && Array.isArray(p.sched) && p.sched.some(s=>s.from < TODAY && Object.values(s.days||{}).some(d=>d && (d.q||[]).includes(id)))) return true;
+  return Object.entries(LOG.days).some(([k,d])=>k < TODAY && d && d.done && d.done[id]);
+}
+const sameCore = (a,b) => a.xp === b.xp && canon([...a.m].sort()) === canon([...b.m].sort());
+function saveProgram(){
+  const dr = SET.draft; if (!dr) return;
+  for (const d of Object.values(dr.week)) d.n = (d.n||'').trim().slice(0,40) || 'Latihan';
+  const p = progOf(LOG);
+  const sched = (p && Array.isArray(p.sched) ? clone(p.sched) : []).filter(s=>s && s.from < TODAY);
+  sched.push({from:TODAY, days:clone(dr.week)});
+  // buang latihan buatan sendiri yang tidak pernah dipakai di mana pun
+  const used = new Set();
+  for (const s of sched) for (const d of Object.values(s.days)) (d.q||[]).forEach(id=>used.add(id));
+  for (const d of Object.values(LOG.days)) Object.keys((d && d.done) || {}).forEach(id=>used.add(id));
+  const quests = {};
+  for (const [id,q] of Object.entries(dr.quests)) if (Q[id] || used.has(id)) quests[id] = q;
+  LOG.program = {quests:clone(quests), sched};
+  // latihan yang diganti versi baru: centang hari ini (kalau sudah dicentang) ikut pindah ke versi barunya
+  for (const [date, d] of Object.entries(LOG.days)){
+    if (date < TODAY || !d || !d.done) continue;
+    for (const [o, n] of Object.entries(dr.repl)) if (d.done[o] && !d.done[n]) d.done[n] = true;
+  }
+  SET.draft = null; SET.edit = null; SET.add = false;
+  save(); render(); renderSettings();
+  toast('Program disimpan · berlaku mulai hari ini');
+}
+function calcXP(c){
+  const n = k => Math.max(0, numIn(c[k]) || 0);
+  let min;
+  if (c.mode === 'dur') min = n('dur');
+  else { const s = Math.round(n('sets')); min = (s*Math.round(n('reps'))*n('spr') + Math.max(0,s-1)*n('rest'))/60; }
+  const r = Math.min(10, Math.max(1, Math.round(n('rpe')) || 1));
+  return {min, rpe:r, xp:Math.round(min*r/2)};
+}
+function editState(id){
+  const q = id ? draftQuest(id) : null;
+  return {id, t:q?q.t:'', d:(q&&q.d)||'', xp:q?String(q.xp):'', m:q?[...q.m]:[], err:'', calcOpen:!q,
+    calc:{mode:'set', dur:'10', rpe:'7', sets:'3', reps:'12', rest:'90', spr:'3'}};
+}
+function commitEdit(){
+  const ed = SET.edit, dr = SET.draft, day = dr.week[SET.dow];
+  const fail = msg => { ed.err = msg; renderSettings(); };
+  const t = ed.t.trim().slice(0,80), d = ed.d.trim().slice(0,120), xp = Math.round(numIn(ed.xp));
+  if (!t) return fail('Isi nama latihan dulu.');
+  if (String(ed.xp).trim()==='' || !isFinite(xp) || xp < 1) return fail('Isi XP dengan angka 1 atau lebih, atau pakai Bantu hitung.');
+  if (!ed.m.length) return fail('Pilih minimal satu otot yang dilatih.');
+  const nq = {t, xp, m:[...ed.m]}; if (d) nq.d = d;
+  if (!ed.id){
+    const id = newQuestId(); dr.quests[id] = nq; day.q.push(id);
+  } else {
+    const old = draftQuest(ed.id);
+    if (!old || sameCore(old, nq) || !questLocked(ed.id)) dr.quests[ed.id] = nq;   // ganti nama/keterangan, atau latihan yang belum pernah dipakai
+    else {
+      // XP/otot berubah pada latihan yang sudah dipakai: buat latihan baru supaya riwayat tetap sama
+      const nid = newQuestId(); dr.quests[nid] = nq;
+      dr.quests[ed.id] = {...old, old:true};
+      for (const k of Object.keys(dr.week)) dr.week[k].q = dr.week[k].q.map(x=>x===ed.id ? nid : x);
+      for (const o of Object.keys(dr.repl)) if (dr.repl[o] === ed.id) dr.repl[o] = nid;
+      dr.repl[ed.id] = nid;
+      toast('Disimpan sebagai versi baru · riwayat lama tetap');
+    }
+  }
+  SET.edit = null; SET.add = false; dr.dirty = true; renderSettings();
+}
+function programView(el){
+  if (!SET.draft) startDraft();
+  const dr = SET.draft, dow = SET.dow, day = dr.week[dow];
+  const bar = h('div',{class:'pbar'});
+  const paintBar = () => {
+    bar.className = 'pbar'+(dr.dirty?' dirty':'');
+    bar.replaceChildren(...(dr.dirty
+      ? [h('span',{style:'flex:1;font-weight:700;color:var(--acc2)'},'Ada perubahan yang belum disimpan'),
+         h('button',{class:'btn',onclick:()=>{ SET.draft = null; SET.edit = null; SET.add = false; renderSettings(); }},'Batalkan'),
+         h('button',{class:'btn pri',onclick:saveProgram},'Simpan perubahan')]
+      : [h('span',{class:'sub'},'Belum ada perubahan. Ubah hari di atas, lalu tekan Simpan.')]));
+  };
+  const mark = () => { if (!dr.dirty){ dr.dirty = true; paintBar(); } };
+  const rerender = () => { dr.dirty = true; renderSettings(); };
+  const ioBtn = (m, label) => h('button',{class:'btn'+(SET.pio===m?' pri':''),onclick:()=>{
+    SET.pio = SET.pio===m ? null : m; SET.ppend = null; SET.pmsg = ''; renderSettings(); }}, label);
+
+  el.append(
+    h('div',{class:'row between',style:'flex-wrap:wrap;gap:8px'}, h('h2',{style:'margin:0'},'🏋️ Program latihan'),
+      h('div',{class:'row',style:'flex-wrap:wrap'}, ioBtn('export','⬇️ Ekspor JSON'), ioBtn('import','⬆️ Impor JSON'))));
+  if (SET.pio) el.append(programIO());
+  el.append(h('div',{class:'notice'}, '📅 Perubahan berlaku mulai hari ini ('+longDate(TODAY)+'). Hari-hari sebelumnya dan XP-nya tidak berubah.'));
+
+  el.append(h('div',{class:'dchips'}, DAY_ORDER.map(k=>h('button',{class:'dchip'+(k===dow?' on':''),onclick:()=>{
+    SET.dow = k; SET.edit = null; SET.add = false; renderSettings(); }},
+    h('b',{}, DOWS[k].slice(0,3)), h('span',{}, (dr.week[k].fast?'🌙 ':'')+dr.week[k].n)))));
+
+  const nameIn = h('input',{class:'field sm',value:day.n,maxlength:'40','aria-label':'Nama hari'});
+  nameIn.addEventListener('input', ()=>{ day.n = nameIn.value; mark(); });
+  nameIn.addEventListener('change', ()=>renderSettings());
+  el.append(h('div',{class:'dform'},
+    h('div',{style:'flex:1;min-width:180px'}, h('label',{class:'lb'},'Nama hari ('+DOWS[dow]+')'), nameIn),
+    h('label',{class:'chkl'}, h('input',{type:'checkbox',checked:!!day.fast,onchange:e=>{ day.fast = e.target.checked; rerender(); }}),
+      'Hari ringan / puasa')));
+
+  if (!day.q.length) el.append(h('div',{class:'sub',style:'margin:6px 0 10px'},'Belum ada latihan di hari ini (hari istirahat). Tambahkan di bawah kalau perlu.'));
+  day.q.forEach((id, i)=>{
+    const q = draftQuest(id);
+    const move = dir => { const j = i+dir; [day.q[i], day.q[j]] = [day.q[j], day.q[i]]; rerender(); };
+    const del = () => { day.q.splice(i,1); if (SET.edit && SET.edit.id===id) SET.edit = null; rerender(); };
+    el.append(h('div',{class:'exrow'+(SET.edit && SET.edit.id===id ? ' editing':'')},
+      h('div',{class:'tx'}, q ? [h('div',{}, q.t), h('div',{class:'tags'}, (q.d ? q.d+' · ' : '')+q.m.map(m=>MUSCLES[m]).join(' · '))]
+                              : h('div',{}, '⚠️ Latihan tidak dikenal ('+id+')')),
+      q ? h('span',{class:'xp'}, '+'+q.xp+' XP') : null,
+      h('div',{class:'row exbtns',style:'gap:4px'},
+        h('button',{class:'sb','aria-label':'Naikkan',disabled:i===0,onclick:()=>move(-1)},'↑'),
+        h('button',{class:'sb','aria-label':'Turunkan',disabled:i===day.q.length-1,onclick:()=>move(1)},'↓'),
+        q ? h('button',{class:'sb','aria-label':'Edit',onclick:()=>{ SET.edit = editState(id); SET.add = false; renderSettings(); }},'✏️') : null,
+        h('button',{class:'sb','aria-label':'Hapus dari hari ini',onclick:del},'🗑'))));
+    if (SET.edit && SET.edit.id===id) el.append(questEditor());
+  });
+
+  if (SET.edit && !SET.edit.id) el.append(questEditor());
+  else if (SET.add){
+    const ids = [...new Set([...Object.keys(Q), ...Object.keys(dr.quests)])]
+      .filter(id=>!day.q.includes(id) && !isBoardId(id) && draftQuest(id) && !draftQuest(id).old)
+      .sort((a,b)=>draftQuest(a).t.localeCompare(draftQuest(b).t));
+    const sel = h('select',{class:'field sm','aria-label':'Pilih latihan'},
+      h('option',{value:''},'— pilih latihan yang sudah ada —'),
+      ids.map(id=>h('option',{value:id}, draftQuest(id).t+' (+'+draftQuest(id).xp+' XP)')));
+    el.append(h('div',{class:'editor'},
+      h('label',{class:'lb'},'Tambah ke hari '+DOWS[dow]), sel,
+      h('div',{class:'acct-btns'},
+        h('button',{class:'btn pri',onclick:()=>{ if (!sel.value) return toast('Pilih latihannya dulu'); day.q.push(sel.value); SET.add = false; rerender(); }},'Tambahkan'),
+        h('button',{class:'btn',onclick:()=>{ SET.edit = editState(null); SET.add = false; renderSettings(); }},'✨ Buat latihan baru'),
+        h('button',{class:'btn',onclick:()=>{ SET.add = false; renderSettings(); }},'Batal'))));
+  } else if (!SET.edit) el.append(h('button',{class:'btn',style:'margin-top:4px',onclick:()=>{ SET.add = true; renderSettings(); }},'＋ Tambah latihan'));
+
+  paintBar(); el.append(bar);
+}
+function questEditor(){
+  const ed = SET.edit, c = ed.calc;
+  const inp = (key, attrs) => { const i = h('input',{class:'field sm',value:ed[key],...attrs}); i.addEventListener('input', ()=>{ ed[key] = i.value; }); return i; };
+  const xpIn = inp('xp',{type:'number',inputmode:'numeric',min:'1',step:'1',placeholder:'mis. 20','aria-label':'XP'});
+  const box = h('div',{class:'editor'});
+  box.append(h('div',{class:'row between'}, h('b',{}, ed.id ? 'Edit latihan' : 'Latihan baru'),
+    ed.id && questLocked(ed.id) ? h('span',{class:'sub',style:'font-size:11px'},'sudah pernah dipakai · ubah XP/otot = versi baru') : null));
+  box.append(h('div',{class:'grid2',style:'margin-top:8px'},
+    h('div',{}, h('label',{class:'lb'},'Nama'), inp('t',{maxlength:'80',placeholder:'mis. Goblet squat 9 kg'})),
+    h('div',{}, h('label',{class:'lb'},'Keterangan (opsional)'), inp('d',{maxlength:'120',placeholder:'mis. 3×10–12'}))));
+  box.append(h('label',{class:'lb'},'Otot yang dilatih'),
+    h('div',{class:'mchips'}, Object.entries(MUSCLES).map(([k,name])=>h('button',{class:'mchip'+(ed.m.includes(k)?' on':''),onclick:()=>{
+      ed.m = ed.m.includes(k) ? ed.m.filter(x=>x!==k) : [...ed.m, k]; ed.err = ''; renderSettings(); }}, name))));
+  box.append(h('div',{class:'row',style:'margin-top:10px;align-items:flex-end;flex-wrap:wrap'},
+    h('div',{style:'width:120px'}, h('label',{class:'lb'},'XP'), xpIn),
+    h('button',{class:'btn'+(ed.calcOpen?' pri':''),onclick:()=>{ ed.calcOpen = !ed.calcOpen; renderSettings(); }},'🧮 Bantu hitung')));
+
+  if (ed.calcOpen){
+    const res = h('div',{class:'cres'});
+    const paint = () => {
+      const r = calcXP(c);
+      res.replaceChildren(
+        h('span',{}, '≈ '+fmtDec(r.min)+' menit × RPE '+r.rpe+' ÷ 2 ='), h('b',{}, r.xp+' XP'),
+        h('button',{class:'btn pri',onclick:()=>{ if (r.xp < 1) return toast('Isi durasi/set dulu'); ed.xp = String(r.xp); xpIn.value = ed.xp; ed.err = ''; toast('XP diisi '+r.xp); }},'Pakai'));
+    };
+    const cin = (key, label, attrs) => { const i = h('input',{class:'field sm',type:'number',inputmode:'decimal',min:'0',value:c[key],...attrs});
+      i.addEventListener('input', ()=>{ c[key] = i.value; paint(); }); return h('div',{}, h('label',{class:'lb'},label), i); };
+    const rpeSel = h('select',{class:'field sm','aria-label':'RPE'}, RPE.slice(1).map((t,i)=>h('option',{value:String(i+1),selected:String(i+1)===String(c.rpe)}, (i+1)+' — '+t)));
+    rpeSel.addEventListener('change', ()=>{ c.rpe = rpeSel.value; paint(); });
+    const mode = (m, label) => h('button',{class:'mchip'+(c.mode===m?' on':''),onclick:()=>{ c.mode = m; renderSettings(); }}, label);
+    box.append(h('div',{class:'calc'},
+      h('div',{class:'sub'},'XP = durasi (menit) × RPE ÷ 2. RPE = seberapa berat latihan terasa, rata-rata seluruh set.'),
+      h('div',{class:'mchips',style:'margin-top:8px'}, mode('set','🔁 Set & rep'), mode('dur','⏱️ Durasi')),
+      c.mode==='dur'
+        ? h('div',{class:'cgrid'}, cin('dur','Durasi total (menit)',{step:'1'}))
+        : h('div',{class:'cgrid'}, cin('sets','Set',{step:'1'}), cin('reps','Rep per set',{step:'1'}),
+            cin('rest','Istirahat antar set (detik)',{step:'5'}), cin('spr','Detik per rep',{step:'0.5'})),
+      h('div',{style:'margin-top:8px'}, h('label',{class:'lb'},'RPE (berat terasa)'), rpeSel),
+      c.mode==='set' ? h('div',{class:'sub',style:'margin-top:6px;font-size:12px'},'Durasi dihitung: set × rep × detik per rep + istirahat di antara set. Untuk latihan tahan (plank) isi rep = 1 dan detik per rep = lama menahan.') : null,
+      res));
+    paint();
+  }
+  box.append(
+    ed.err ? h('div',{class:'lerr',style:'margin-top:8px'}, ed.err) : '',
+    h('div',{class:'acct-btns'},
+      h('button',{class:'btn pri',onclick:commitEdit}, ed.id ? 'Simpan latihan' : 'Tambahkan ke hari '+DOWS[SET.dow]),
+      h('button',{class:'btn',onclick:()=>{ SET.edit = null; renderSettings(); }},'Batal')));
+  return box;
+}
+
+/* --- impor / ekspor program (JSON berbahasa Indonesia supaya mudah diedit sendiri) --- */
+function programExport(){
+  const dr = SET.draft, hari = {}, latihan = {};
+  for (const k of DAY_ORDER){
+    const d = dr.week[k];
+    hari[DAY_KEYS[k]] = {nama:d.n, ringan:!!d.fast, latihan:[...d.q]};
+    for (const id of d.q){ const q = draftQuest(id); if (q && !latihan[id]) latihan[id] = {nama:q.t, keterangan:q.d||'', xp:q.xp, otot:[...q.m]}; }
+  }
+  return JSON.stringify({app:'tracker-olahraga', jenis:'program', format:1, hari, latihan, daftar_otot:MUSCLES}, null, 1);
+}
+function parseProgram(text){
+  let j;
+  try{ j = JSON.parse(text); }catch(e){ throw new Error('Isinya bukan JSON yang valid. Pastikan seluruh teks ikut tersalin.'); }
+  if (!j || typeof j !== 'object' || !j.hari || typeof j.hari !== 'object' || Array.isArray(j.hari))
+    throw new Error('Bagian "hari" tidak ditemukan. Pakai format dari tombol Ekspor JSON.');
+  const mBy = {perut:'core'};
+  for (const [k,v] of Object.entries(MUSCLES)){ mBy[k.toLowerCase()] = k; mBy[v.toLowerCase()] = k; }
+  const lat = (j.latihan && typeof j.latihan === 'object' && !Array.isArray(j.latihan)) ? j.latihan : {};
+  const qs = {};
+  for (const [id, v] of Object.entries(lat)){
+    if (!/^[A-Za-z0-9_-]{1,40}$/.test(id)) throw new Error('ID latihan "'+id+'" hanya boleh huruf, angka, - dan _ (tanpa spasi).');
+    if (!v || typeof v !== 'object') throw new Error('Isi latihan "'+id+'" tidak dikenali.');
+    const t = String(v.nama||'').trim().slice(0,80); if (!t) throw new Error('Latihan "'+id+'" belum punya nama.');
+    const xp = Math.round(numIn(v.xp)); if (!isFinite(xp) || xp < 1) throw new Error('XP latihan "'+t+'" harus angka 1 atau lebih.');
+    const ot = Array.isArray(v.otot) ? v.otot : [];
+    const bad = ot.filter(x=>!mBy[String(x).trim().toLowerCase()]);
+    if (bad.length) throw new Error('Otot "'+bad.join(', ')+'" di latihan "'+t+'" tidak dikenali. Lihat daftar_otot.');
+    const m = [...new Set(ot.map(x=>mBy[String(x).trim().toLowerCase()]))];
+    if (!m.length) throw new Error('Latihan "'+t+'" belum punya otot.');
+    qs[id] = {t, xp, m}; const d = String(v.keterangan||'').trim().slice(0,120); if (d) qs[id].d = d;
+  }
+  const week = {};
+  for (const [k, v] of Object.entries(j.hari)){
+    const dow = DAY_KEYS.indexOf(String(k).trim().toLowerCase());
+    if (dow < 0) throw new Error('Nama hari "'+k+'" tidak dikenali (pakai senin, selasa, … minggu).');
+    if (!v || typeof v !== 'object' || !Array.isArray(v.latihan)) throw new Error('Hari '+k+' belum punya daftar "latihan".');
+    const list = [...new Set(v.latihan.map(String))];
+    for (const id of list) if (!qs[id] && (!draftQuest(id) || isBoardId(id))) throw new Error('Latihan "'+id+'" di hari '+k+' tidak ada di bagian "latihan".');
+    week[dow] = {n:String(v.nama||'').trim().slice(0,40) || 'Latihan', fast:!!v.ringan, q:list};
+  }
+  if (!Object.keys(week).length) throw new Error('Tidak ada hari di file ini.');
+  return {week, qs};
+}
+function applyProgram(pp){
+  const dr = SET.draft, map = {};
+  for (const [id, nq] of Object.entries(pp.qs)){
+    const old = draftQuest(id);
+    if (!isBoardId(id) && !old){ dr.quests[id] = nq; map[id] = id; }
+    else if (!isBoardId(id) && (sameCore(old, nq) || !questLocked(id))){
+      if (old.t !== nq.t || (old.d||'') !== (nq.d||'') || !sameCore(old, nq)) dr.quests[id] = nq;
+      map[id] = id;
+    } else { const nid = newQuestId(); dr.quests[nid] = nq; map[id] = nid; if (!isBoardId(id)) dr.repl[id] = nid; }
+  }
+  for (const [dow, d] of Object.entries(pp.week)) dr.week[dow] = {...d, q:d.q.map(id=>map[id] || id)};
+  dr.dirty = true;
+  SET.pio = null; SET.ppend = null;
+  saveProgram();
+}
+function programIO(){
+  const box = h('div',{class:'io'});
+  if (SET.pio === 'export'){
+    const text = programExport();
+    const ta = h('textarea',{readonly:true,'aria-label':'Program latihan (JSON)'}); ta.value = text;
+    box.append(
+      h('div',{class:'sub'},'Berisi jadwal 7 hari + semua latihannya (termasuk perubahan yang belum disimpan). Bisa diedit di Notepad atau minta Claude mengubahnya, lalu impor lagi.'),
+      h('div',{class:'acct-btns'},
+        h('button',{class:'btn pri',onclick:()=>downloadText(text,'program-latihan-'+TODAY+'.json')},'Unduh file'),
+        h('button',{class:'btn',onclick:()=>copyText(text, ta)},'Salin')),
+      h('div',{style:'margin-top:8px'}, ta));
+  } else if (SET.ppend){
+    const pp = SET.ppend.data;
+    const rows = DAY_ORDER.map(k=>{
+      const d = pp.week[k];
+      if (!d) return h('div',{class:'sub'}, DOWS[k]+': tidak berubah');
+      const xp = d.q.reduce((s,id)=>s + ((pp.qs[id] || draftQuest(id) || {}).xp || 0), 0);
+      return h('div',{class:'sub'}, h('b',{style:'color:var(--ink)'}, DOWS[k]+' — '+d.n), (d.fast?' 🌙':'')+' · '+d.q.length+' latihan · '+xp+' XP');
+    });
+    box.append(h('b',{},'Periksa dulu ('+SET.ppend.label+')'), h('div',{style:'margin-top:6px'}, rows),
+      h('div',{class:'warn',style:'margin-top:8px;font-size:13px'},'Jadwal di atas langsung disimpan dan berlaku mulai hari ini. Riwayat & XP lama tidak berubah.'),
+      h('div',{class:'acct-btns'},
+        h('button',{class:'btn pri',onclick:()=>applyProgram(pp)},'Ya, pakai mulai hari ini'),
+        h('button',{class:'btn',onclick:()=>{ SET.ppend = null; renderSettings(); }},'Batal')));
+  } else {
+    const ta = h('textarea',{placeholder:'…atau tempel isi JSON program di sini','aria-label':'Tempel program latihan'});
+    const check = (text, label) => {
+      try{ SET.ppend = {data:parseProgram(text), label}; SET.pmsg = ''; }
+      catch(e){ SET.pmsg = e.message; }
+      renderSettings();
+    };
+    const file = h('input',{type:'file',accept:'.json,application/json,text/plain',style:'display:none'});
+    file.addEventListener('change', ()=>{
+      const f = file.files && file.files[0]; if (!f) return;
+      f.text().then(t=>check(t, 'file '+f.name), ()=>{ SET.pmsg = 'File tidak bisa dibaca.'; renderSettings(); });
+    });
+    box.append(
+      h('div',{class:'sub',style:'margin-bottom:8px'},'Pilih file program, atau tempel teksnya. Hari yang tidak ada di file tidak berubah.'),
+      file, h('button',{class:'btn pri',style:'margin-bottom:8px',onclick:()=>file.click()},'Pilih file…'), ta,
+      h('div',{class:'acct-btns'}, h('button',{class:'btn',onclick:()=>{ if (ta.value.trim()) check(ta.value, 'teks yang ditempel'); }},'Periksa')),
+      SET.pmsg ? h('div',{class:'warn',style:'margin-top:8px;font-size:13px'}, SET.pmsg) : '');
+  }
+  return box;
+}
+// Pemeriksaan program di dalam file ekspor data lengkap (Pengaturan → Data → Impor)
+function checkProgram(p){
+  const bad = msg => { throw new Error('Program latihan di file ini rusak: '+msg); };
+  const isDate = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
+  if (typeof p !== 'object' || Array.isArray(p)) bad('bentuknya tidak dikenali.');
+  const qs = p.quests || {};
+  if (typeof qs !== 'object' || Array.isArray(qs)) bad('daftar latihan tidak dikenali.');
+  for (const [id,q] of Object.entries(qs))
+    if (!q || typeof q.t !== 'string' || typeof q.xp !== 'number' || !isFinite(q.xp) || q.xp < 0 || !Array.isArray(q.m) || q.m.some(k=>!MUSCLES[k])) bad('latihan "'+id+'" tidak lengkap.');
+  if (p.sched != null){
+    if (!Array.isArray(p.sched)) bad('jadwal tidak dikenali.');
+    for (const s of p.sched){
+      if (!s || !isDate(s.from) || !s.days || typeof s.days !== 'object') bad('jadwal tidak dikenali.');
+      for (const d of Object.values(s.days)) if (!d || typeof d.n !== 'string' || !Array.isArray(d.q)) bad('isi hari tidak dikenali.');
     }
   }
 }
@@ -1127,6 +1574,7 @@ function setupPWA(){
 /* ---------- boot ---------- */
 (async function(){
   setupPWA();
+  renderNav();
   initAuth();
   buildSvg();
   const loc = lsGet('log');
