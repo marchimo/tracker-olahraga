@@ -64,7 +64,7 @@ Langkah kecil:
 4. [x] Sinkron data: tersimpan di server, tetap bisa dipakai offline, otomatis tersinkron saat online.
        Data yang sudah ada di browser dipindah ke akun saat pertama login.
        Lolos 7 skenario uji dengan server palsu + uji tulis/baca ke Supabase sungguhan (akun pengguna, lalu dikosongkan lagi).
-5. [ ] Pengguna review → gabung ke `main` → online.
+5. [x] Pengguna review → gabung ke `main` → online (v2.7).
 6. [ ] Pindahkan data asli dari artifact claude.ai ke akun pengguna.
 7. [ ] Setelah stabil: artifact claude.ai tidak dipakai lagi untuk mencatat.
 
@@ -96,3 +96,4 @@ Yang perlu diketahui:
 |---|---|---|
 | v2.5 | — | Versi awal dari artifact claude.ai |
 | v2.6 | 5 Des 2026 | Login tampilan, ekspor/impor data, bisa di-install (PWA), bagian air minum dihapus, online di GitHub Pages |
+| v2.7 | 5 Des 2026 | Akun sungguhan (Supabase, email + password), data tersinkron ke akun & sama di semua perangkat, tetap jalan offline, mode tanpa akun |
