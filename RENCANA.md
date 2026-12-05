@@ -80,7 +80,7 @@ Yang perlu diketahui:
 - Format data `log` tetap sama, jadi XP dan level tidak berubah.
 
 ### Fase 3 — Fitur pribadi tambahan (urutan ditentukan pengguna)
-**Ide 1 — Program latihan bisa diedit** (v2.8 dibangun di branch `fitur-program`, menunggu review pengguna)
+**Ide 1 — Program latihan bisa diedit** ✅ selesai di v2.8
 - Menu Pengaturan ala aplikasi umum: Profil, Akun, Program latihan, Data.
 - Jadwal mingguan & daftar latihan bisa diedit satu per satu atau impor/ekspor JSON.
 - XP latihan: diisi bebas oleh pengguna, dengan bantuan hitung **XP = durasi (menit) × RPE (1–10) ÷ 2**
@@ -119,3 +119,4 @@ Lainnya:
 | v2.5 | — | Versi awal dari artifact claude.ai |
 | v2.6 | 5 Des 2026 | Login tampilan, ekspor/impor data, bisa di-install (PWA), bagian air minum dihapus, online di GitHub Pages |
 | v2.7 | 5 Des 2026 | Akun sungguhan (Supabase, email + password), data tersinkron ke akun & sama di semua perangkat, tetap jalan offline, mode tanpa akun |
+| v2.8 | 5 Des 2026 | Menu Pengaturan (Akun, Program latihan, Data); jadwal & latihan bisa diedit (berlaku mulai hari ini, XP lama tetap); Bantu hitung XP (durasi atau set & rep × RPE); impor/ekspor program JSON; nomor versi tampil |
