@@ -39,6 +39,11 @@ Ide / permintaan pengguna
 - **Branch fitur** (mis. `fitur-akun`) = meja kerja. Kalau gagal, dibuang tanpa merusak apa pun.
 - **Data contoh** dipakai untuk menguji. Data asli tidak pernah disentuh selama pengembangan.
 - **Jangan edit langsung di GitHub.** Bisa, tapi perubahan langsung dipakai tanpa diuji.
+- **Ubah tampilan / tambah fitur ≠ ubah database.** Database hanya menyimpan dokumen `log` (JSON) per akun.
+  Mengubah UI tidak menyentuh database sama sekali. Menambah jenis data baru (mis. berat badan harian) cukup
+  menambah field di JSON — tabelnya tidak perlu diubah. Database baru perlu diubah hanya untuk hal besar
+  (mis. berbagi data antar pengguna); saat itu dibuat proyek Supabase uji terpisah dulu.
+- **Uji tidak pernah memakai akun asli** kecuali pengguna mengizinkan: pakai server palsu (`stub.js`) atau akun uji.
 
 ## Peta jalan
 
@@ -65,7 +70,7 @@ Langkah kecil:
        Data yang sudah ada di browser dipindah ke akun saat pertama login.
        Lolos 7 skenario uji dengan server palsu + uji tulis/baca ke Supabase sungguhan (akun pengguna, lalu dikosongkan lagi).
 5. [x] Pengguna review → gabung ke `main` → online (v2.7).
-6. [ ] Pindahkan data asli dari artifact claude.ai ke akun pengguna.
+6. [x] Pindahkan data asli dari artifact claude.ai ke akun pengguna (11 hari, 2.279 XP, Level 7).
 7. [ ] Setelah stabil: artifact claude.ai tidak dipakai lagi untuk mencatat.
 
 Yang perlu diketahui:
