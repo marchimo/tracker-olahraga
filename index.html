@@ -323,6 +323,7 @@ function prune(){
 }
 function save(){
   dirty = true;
+  markLocalChange();   // sinkron akun: tandai ada perubahan yang belum terkirim
   clearTimeout(saveTimer);
   setStatus('Menyimpan…');
   saveTimer = setTimeout(async ()=>{
@@ -331,7 +332,8 @@ function save(){
     if (store.mode==='cloud'){
       try{ await store.ref.set(data); setStatus('Tersimpan di akunmu'); }
       catch(e){ setStatus('Gagal sinkron · tersimpan di browser'); }
-    } else setStatus('Tersimpan di browser ini');
+    } else if (SYNC.uid) pushRemote();
+    else setStatus('Tersimpan di browser ini');
   }, 600);
 }
 function getDay(date){
@@ -695,7 +697,7 @@ function loadSB(){
 }
 function setUser(u){
   const meta = u.user_metadata || {};
-  PROFILE = {name: meta.name || (PROFILE && PROFILE.email===u.email && PROFILE.name) || u.email.split('@')[0], email:u.email, in:true, mode:'akun'};
+  PROFILE = {name: meta.name || (PROFILE && PROFILE.email===u.email && PROFILE.name) || u.email.split('@')[0], email:u.email, id:u.id, in:true, mode:'akun'};
   lsSet('profile', PROFILE);
 }
 function trErr(e){
@@ -729,6 +731,23 @@ function renderLogin(){
   const btn = (txt, busyTxt) => h('button',{class:'btn pri', type:'submit', disabled:LG.busy}, LG.busy ? busyTxt : txt);
   const submit = fn => e => { e.preventDefault(); if (!LG.busy) fn(); };
 
+  if (LG.mode === 'sync'){
+    box.append(h('div',{class:'note'}, '🔄 Menyiapkan datamu…'));
+    return;
+  }
+  if (LG.mode === 'pilih' && LG.choice){
+    const c = LG.choice, a = summarize(c.remote), d = summarize(c.local);
+    const card = (title, s, which, primary) => h('div',{class:'io',style:'text-align:left;margin-top:10px'},
+      h('b',{}, title),
+      h('div',{class:'sub'}, s.days+' hari latihan · '+s.xp+' XP · Level '+s.L),
+      h('button',{class:'btn wide'+(primary?' pri':''),style:'margin-top:8px',type:'button',onclick:()=>chooseData(which)}, 'Pakai data ini'));
+    box.append(h('div',{class:'lform'},
+      h('div',{}, h('b',{}, 'Ada dua versi data')),
+      h('div',{class:'sub'}, 'Data di akunmu berbeda dengan data yang tersimpan di perangkat ini. Pilih yang mau dipakai. Yang tidak dipilih tetap disimpan sebagai cadangan di perangkat ini (tombol "↩️ Data sebelum impor").'),
+      card('☁️ Data di akun', a, 'akun', a.xp >= d.xp),
+      card('📱 Data di perangkat ini', d, 'perangkat', d.xp > a.xp)));
+    return;
+  }
   if (LG.mode === 'cek'){
     box.append(h('div',{class:'lform'},
       h('div',{class:'lok'}, '📧 Satu langkah lagi!'),
@@ -778,8 +797,8 @@ function doSignIn(){
   return authCall(async ()=>{
     const {data, error} = await withTimeout(SB.auth.signInWithPassword({email, password}), 15000);
     if (error) throw error;
-    setUser(data.user); enterApp(); window.scrollTo(0,0);
-    toast('Selamat datang, '+PROFILE.name+'!');
+    setUser(data.user);
+    afterLogin(data.user, 'Selamat datang, '+PROFILE.name+'!');
   });
 }
 function doSignUp(){
@@ -794,7 +813,7 @@ function doSignUp(){
     // Supabase tidak memberi error untuk email yang sudah terdaftar & terkonfirmasi; tandanya identities kosong.
     if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0)
       throw new Error('already registered');
-    if (data.session){ setUser(data.user); enterApp(); toast('Akun dibuat. Selamat datang, '+PROFILE.name+'!'); }
+    if (data.session){ setUser(data.user); afterLogin(data.user, 'Akun dibuat. Selamat datang, '+PROFILE.name+'!'); }
     else LG.mode = 'cek';
   });
 }
@@ -813,6 +832,7 @@ async function logout(){
   }
   PROFILE = {...(PROFILE||{}), in:false};
   lsSet('profile', PROFILE);
+  SYNC.uid = null; SYNC.ready = false; SYNC.starting = false;
   IO.mode = null;
   LG.mode = SB ? 'masuk' : 'tamu'; LG.msg = ''; LG.ok = '';
   showLogin();
@@ -826,21 +846,157 @@ async function initAuth(){
   }
   SB.auth.onAuthStateChange((ev, session)=>{
     // dipicu juga saat kembali dari link konfirmasi email
-    if (ev === 'SIGNED_IN' && session && document.body.classList.contains('locked')){
-      setTimeout(()=>{ setUser(session.user); enterApp(); toast('Berhasil masuk. Selamat datang, '+PROFILE.name+'!'); }, 0);
+    if (ev === 'SIGNED_IN' && session && document.body.classList.contains('locked') && !LG.busy && !SYNC.uid){
+      setTimeout(()=>{ setUser(session.user); afterLogin(session.user, 'Berhasil masuk. Selamat datang, '+PROFILE.name+'!'); }, 0);
     }
   });
   let session = null, err = null;
   try{ const r = await withTimeout(SB.auth.getSession(), 8000); session = r.data && r.data.session; err = r.error; }
   catch(e){ err = e; }
-  if (session){ setUser(session.user); return enterApp(); }
+  if (session){ setUser(session.user); return afterLogin(session.user); }
   if (PROFILE && PROFILE.in){
     if (PROFILE.mode === 'tamu') return enterApp();
-    // sudah pernah masuk dengan akun tapi sedang offline: tetap boleh mencatat
-    if (PROFILE.mode === 'akun' && (err || !navigator.onLine)) return enterApp();
+    // sudah pernah masuk dengan akun tapi sedang offline: tetap boleh mencatat, dikirim saat online
+    if (PROFILE.mode === 'akun' && (err || !navigator.onLine)){
+      if (PROFILE.id){ SYNC.uid = PROFILE.id; SYNC.ready = SYNCST.uid === PROFILE.id; }
+      setStatus('Offline · tersimpan di perangkat, dikirim saat online');
+      return enterApp();
+    }
   }
   LG.mode = 'masuk'; showLogin();
 }
+
+/* ---------- sinkron data ke akun (tabel public.logs di Supabase) ----------
+   Satu baris per akun: {user_id, data: dokumen log (format sama persis), updated_at}.
+   Perangkat tetap menyimpan salinan di localStorage 'dt2:log' supaya bisa dipakai offline.
+   'dt2:sync' = {uid, dirty, at}: milik akun siapa salinan di perangkat ini, apakah ada perubahan
+   yang belum terkirim, dan updated_at server terakhir yang kita lihat.
+   Prinsip: tidak pernah menimpa data diam-diam. Kalau perangkat & akun sama-sama berubah, pengguna ditanya;
+   data yang tidak dipilih disimpan di 'dt2:backup'. */
+const SYNC = {uid:null, ready:false, busy:false, again:false, rev:0, starting:false, lastPull:0};
+let SYNCST = lsGet('sync') || {};
+const syncSave = () => lsSet('sync', SYNCST);
+const isEmptyLog = l => !l || !l.days || Object.keys(l.days).length === 0;
+const canon = x => x && typeof x === 'object'
+  ? (Array.isArray(x) ? '['+x.map(canon).join(',')+']' : '{'+Object.keys(x).sort().map(k=>JSON.stringify(k)+':'+canon(x[k])).join(',')+'}')
+  : JSON.stringify(x);
+const sameLog = (a,b) => canon((a&&a.days)||{}) === canon((b&&b.days)||{});
+function markLocalChange(){
+  if (store.mode === 'cloud') return;
+  SYNC.rev++;
+  if (SYNC.uid || SYNCST.uid){ SYNCST.dirty = true; syncSave(); }
+}
+async function fetchRemote(uid){
+  const {data, error} = await withTimeout(SB.from('logs').select('data,updated_at').eq('user_id', uid).maybeSingle(), 10000);
+  if (error) throw error;
+  return data;   // null kalau akun belum punya data
+}
+async function pushRemote(){
+  if (!SB || !SYNC.uid || !SYNC.ready) return;
+  if (SYNC.busy){ SYNC.again = true; return; }
+  SYNC.busy = true;
+  const rev = SYNC.rev, uid = SYNC.uid;
+  try{
+    const {data:row, error} = await withTimeout(SB.from('logs')
+      .upsert({user_id:uid, data:prune(), updated_at:new Date().toISOString()})
+      .select('updated_at').single(), 10000);
+    if (error) throw error;
+    SYNCST = {uid, dirty: SYNC.rev !== rev, at: row.updated_at}; syncSave();
+    setStatus('Tersimpan di akunmu');
+  }catch(e){
+    SYNCST.uid = uid; SYNCST.dirty = true; syncSave();
+    setStatus('Offline · tersimpan di perangkat, dikirim saat online');
+  }
+  SYNC.busy = false;
+  if (SYNC.again){ SYNC.again = false; pushRemote(); }
+}
+function adoptRemote(log, at, uid){
+  LOG = clone(log || {start:TODAY, days:{}});
+  if (!LOG.start) LOG.start = TODAY;
+  lsSet('log', prune());
+  SYNCST = {uid, dirty:false, at}; syncSave();
+  SYNC.ready = true;
+  render(); renderAcct();
+  setStatus('Tersimpan di akunmu');
+}
+// Hasil: 'ok' | 'offline' | {choose:true, local, remote, at}
+async function syncStart(user){
+  const uid = user.id;
+  SYNC.uid = uid; SYNC.ready = false;
+  let remote;
+  try{ remote = await fetchRemote(uid); }
+  catch(e){
+    SYNC.ready = SYNCST.uid === uid;   // salinan di perangkat milik akun ini: boleh dikirim nanti
+    setStatus('Offline · tersimpan di perangkat, dikirim saat online');
+    return 'offline';
+  }
+  const local = prune(), mine = SYNCST.uid === uid;
+  if (!remote){
+    if (mine || !SYNCST.uid || isEmptyLog(local)){
+      // akun masih kosong: data di perangkat ini jadi data awal akun
+      SYNC.ready = true; SYNCST = {uid, dirty:true, at:null}; syncSave();
+      if (!isEmptyLog(local)) await pushRemote(); else { SYNCST.dirty = false; syncSave(); setStatus('Tersimpan di akunmu'); }
+      return 'ok';
+    }
+    return {choose:true, local, remote:{start:TODAY, days:{}}, at:null};
+  }
+  const rlog = remote.data || {};
+  if (isEmptyLog(local) || sameLog(local, rlog)){ adoptRemote(rlog, remote.updated_at, uid); return 'ok'; }
+  if (mine && !SYNCST.dirty){ adoptRemote(rlog, remote.updated_at, uid); return 'ok'; }               // perangkat tidak berubah
+  if (mine && SYNCST.dirty && SYNCST.at === remote.updated_at){ SYNC.ready = true; await pushRemote(); return 'ok'; } // hanya perangkat yang berubah
+  return {choose:true, local, remote:rlog, at:remote.updated_at};
+}
+async function afterLogin(user, msg){
+  if (SYNC.starting && SYNC.uid === user.id) return;
+  SYNC.starting = true;
+  PROFILE.id = user.id; lsSet('profile', PROFILE);
+  document.body.classList.add('locked'); $('#login').hidden = false;
+  LG.mode = 'sync'; renderLogin();
+  const r = await syncStart(user);
+  SYNC.starting = false;
+  if (r && r.choose){ LG.choice = {...r, uid:user.id, msg}; LG.mode = 'pilih'; renderLogin(); return; }
+  enterApp(); window.scrollTo(0,0);
+  if (msg) toast(msg);
+}
+function chooseData(which){
+  const c = LG.choice; if (!c) return;
+  const nowIso = new Date().toISOString();
+  if (which === 'akun'){
+    if (!isEmptyLog(c.local)) lsSet('backup', {at:nowIso, log:c.local});
+    adoptRemote(c.remote, c.at, c.uid);
+  } else {
+    if (!isEmptyLog(c.remote)) lsSet('backup', {at:nowIso, log:c.remote});
+    SYNC.ready = true; SYNCST = {uid:c.uid, dirty:true, at:c.at}; syncSave();
+    pushRemote();
+  }
+  LG.choice = null;
+  enterApp(); window.scrollTo(0,0);
+  toast(c.msg || 'Data siap');
+}
+async function syncNow(quiet){
+  if (!SB || !navigator.onLine || SYNC.starting) return;
+  if (!SYNC.uid || !SYNC.ready){
+    // belum tersinkron sejak buka aplikasi (mis. tadi offline): ulangi dari awal
+    if (!PROFILE || PROFILE.mode !== 'akun' || !PROFILE.in) return;
+    try{ const r = await SB.auth.getSession(); const s = r.data && r.data.session; if (s) afterLogin(s.user); }catch(e){}
+    return;
+  }
+  if (SYNCST.dirty) return pushRemote();
+  // ambil perubahan dari perangkat lain
+  try{
+    const remote = await fetchRemote(SYNC.uid);
+    if (remote && remote.updated_at !== SYNCST.at && !SYNCST.dirty){
+      adoptRemote(remote.data, remote.updated_at, SYNC.uid);
+      if (!quiet) toast('Data diperbarui dari perangkat lain');
+    } else if (!quiet) setStatus('Tersimpan di akunmu');
+  }catch(e){ if (!quiet) setStatus('Offline · tersimpan di perangkat, dikirim saat online'); }
+}
+window.addEventListener('online', ()=>syncNow(true));
+document.addEventListener('visibilitychange', ()=>{
+  if (document.visibilityState !== 'visible' || Date.now() - SYNC.lastPull < 30000) return;
+  SYNC.lastPull = Date.now();
+  syncNow(false);
+});
 
 /* ---------- akun & data: ekspor / impor ---------- */
 const IO = {mode:null, pending:null, msg:''};
@@ -901,8 +1057,9 @@ function renderAcct(){
     h('div',{class:'sub'}, 'Masuk sebagai ', h('b',{style:'color:var(--ink)'}, name),
       akun ? ' · '+PROFILE.email : ' · tanpa akun'),
     h('div',{class:'sub',style:'margin-top:2px'}, akun
-      ? 'Data latihan untuk sementara masih tersimpan di perangkat ini. Sinkron ke akun menyusul di pembaruan berikutnya.'
+      ? 'Data tersimpan di akunmu dan sama di semua perangkat tempat kamu masuk. Saat offline, perubahan dikirim begitu online lagi.'
       : 'Data hanya tersimpan di perangkat & browser ini.'),
+    akun ? h('button',{class:'btn',style:'margin-top:8px;padding:6px 12px',onclick:()=>{ SYNC.lastPull = Date.now(); syncNow(false); }},'🔄 Sinkron sekarang') : null,
     h('div',{class:'acct-btns'},
       h('button',{class:'btn'+(IO.mode==='export'?' pri':''),onclick:()=>toggle('export')},'⬇️ Ekspor data'),
       h('button',{class:'btn'+(IO.mode==='import'?' pri':''),onclick:()=>toggle('import')},'⬆️ Impor data'),
@@ -984,7 +1141,7 @@ function setupPWA(){
       else if (!d) save();
       setStatus('Tersimpan di akunmu');
     }catch(e){ store.mode = 'local'; setStatus('Offline · tersimpan di browser'); }
-  } else setStatus('Tersimpan di browser ini');
+  } else if (!SYNC.uid && !(PROFILE && PROFILE.mode === 'akun')) setStatus('Tersimpan di browser ini');
   render();
 })();
 </script>

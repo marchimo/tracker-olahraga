@@ -59,6 +59,12 @@ Itu data uji coba, bukan data asli pengguna. Untuk menguji PWA/service worker pe
 - Tabel `public.logs` (user_id, data jsonb, updated_at), RLS aktif: setiap akun hanya baris miliknya.
   Izin Data API hanya untuk role `authenticated`; `anon` ditolak (sudah dicek).
 - Login: email + password, konfirmasi email WAJIB (Site URL = alamat GitHub Pages; redirect lokal `http://localhost:8765/**`).
+- Sinkron (`syncStart`, `pushRemote`, `syncNow`): salinan kerja tetap di `dt2:log`; `dt2:sync` = `{uid, dirty, at}`.
+  Tidak pernah menimpa diam-diam: kalau perangkat & akun sama-sama berubah → layar "Ada dua versi data";
+  versi yang tidak dipilih disimpan di `dt2:backup`. `save()` sekarang juga memanggil `markLocalChange()` + `pushRemote()`
+  (perubahan `save()` ini disetujui pengguna untuk fitur sinkron).
+- Menguji sinkron TANPA menyentuh akun asli: salin `index.html` ke folder uji + `stub.js` (server Supabase palsu di
+  localStorage `FAKEDB`) dan sajikan di port lain (origin beda = localStorage terpisah).
 - Mode tanpa akun (`PROFILE.mode = 'tamu'`) dan mode offline tetap harus jalan. Di artifact claude.ai/file lokal,
   Supabase tidak dimuat sama sekali.
 
