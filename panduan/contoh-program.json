@@ -1,0 +1,46 @@
+{
+  "app": "tracker-olahraga",
+  "jenis": "program",
+  "format": 1,
+  "hari": {
+    "senin":  { "nama": "Puasa · ringan", "ringan": true,  "latihan": ["pedal15", "stretch", "move"] },
+    "selasa": { "nama": "Full Body A",    "ringan": false, "latihan": ["sq", "row", "bridge", "plank", "pedal10", "move"] },
+    "rabu":   { "nama": "Pedal + core",   "ringan": false, "latihan": ["pedal20", "plank", "dead", "move"] },
+    "kamis":  { "nama": "Puasa · ringan", "ringan": true,  "latihan": ["pedal15", "stretch", "move"] },
+    "jumat":  { "nama": "Full Body B",    "ringan": false, "latihan": ["rdl", "ohp", "pull", "lunge", "dead", "pedal10", "move"] },
+    "sabtu":  { "nama": "Kardio",         "ringan": false, "latihan": ["rope", "pedal10", "move"] },
+    "minggu": { "nama": "Santai",         "ringan": false, "latihan": ["walk", "stretch", "move"] }
+  },
+  "latihan": {
+    "pedal10": { "nama": "Pedal 10 menit", "keterangan": "", "xp": 20, "otot": ["quads", "calves", "cardio"] },
+    "pedal15": { "nama": "Pedal santai 15 menit", "keterangan": "", "xp": 25, "otot": ["quads", "calves", "cardio"] },
+    "pedal20": { "nama": "Pedal 20 menit", "keterangan": "", "xp": 30, "otot": ["quads", "calves", "cardio"] },
+    "stretch": { "nama": "Peregangan 5–10 menit", "keterangan": "", "xp": 10, "otot": ["core", "back"] },
+    "sq":      { "nama": "Goblet squat 9 kg (1 beban, 2 tangan di dada) — 3×10–12", "keterangan": "", "xp": 30, "otot": ["quads", "glutes", "core"] },
+    "row":     { "nama": "Row 1 tangan 9 kg — 3×10–12 tiap sisi", "keterangan": "", "xp": 30, "otot": ["back", "biceps", "forearms"] },
+    "bridge":  { "nama": "Glute bridge — 3×12–15", "keterangan": "", "xp": 20, "otot": ["glutes", "hamstrings"] },
+    "plank":   { "nama": "Plank 20–30 detik ×3", "keterangan": "", "xp": 20, "otot": ["core", "shoulders"] },
+    "dead":    { "nama": "Dead bug — 3×8 tiap sisi", "keterangan": "", "xp": 20, "otot": ["core"] },
+    "rdl":     { "nama": "Romanian deadlift 9 kg (1 beban, 2 tangan) — 3×10–12, turun pelan 3 detik", "keterangan": "", "xp": 30, "otot": ["hamstrings", "glutes", "back"] },
+    "ohp":     { "nama": "Overhead press 1 tangan 3 kg — 3×10–12 tiap sisi", "keterangan": "", "xp": 30, "otot": ["shoulders", "triceps"] },
+    "pull":    { "nama": "Band pull-apart — 3×12–15", "keterangan": "", "xp": 20, "otot": ["back", "shoulders"] },
+    "lunge":   { "nama": "Reverse lunge — 3×8 tiap sisi", "keterangan": "", "xp": 25, "otot": ["quads", "glutes"] },
+    "rope":    { "nama": "Lompat tali: 30 dtk lompat, 60 dtk istirahat ×8", "keterangan": "", "xp": 35, "otot": ["calves", "cardio", "shoulders"] },
+    "walk":    { "nama": "Jalan 20 menit", "keterangan": "", "xp": 20, "otot": ["quads", "calves", "cardio"] },
+    "move":    { "nama": "Gerak 2–3 menit tiap jam saat duduk", "keterangan": "", "xp": 10, "otot": ["cardio"] }
+  },
+  "daftar_otot": {
+    "chest": "Dada",
+    "shoulders": "Bahu",
+    "biceps": "Bisep",
+    "triceps": "Trisep",
+    "forearms": "Lengan bawah",
+    "core": "Perut / core",
+    "back": "Punggung",
+    "glutes": "Bokong",
+    "quads": "Paha depan",
+    "hamstrings": "Paha belakang",
+    "calves": "Betis",
+    "cardio": "Kardio"
+  }
+}
