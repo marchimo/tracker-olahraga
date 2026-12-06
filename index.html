@@ -187,6 +187,15 @@ select.field{cursor:pointer}
 .cres b{font-size:18px;color:var(--acc2)}
 .pbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;padding:10px 12px;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}
 .pbar.dirty{border-color:var(--acc2);position:sticky;bottom:8px}
+.chip.weigh{cursor:pointer;font:inherit;font-size:12px;font-weight:700;color:var(--acc2);border-color:var(--acc2)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:12px}
+.stat{background:var(--panel2);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-size:22px;margin:2px 0}
+.wform{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}
+.wform .btn{padding:9px 16px}
+.wlist{margin-top:10px;display:flex;flex-direction:column;gap:4px}
+.wrow{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:10px;background:var(--panel);font-size:14px}
+@media(max-width:420px){.wform{grid-template-columns:1fr 1fr}.wform .btn{grid-column:1/-1}}
 @media(max-width:520px){.exrow{flex-wrap:wrap}.exrow .tx{flex:1 1 calc(100% - 80px)}.exbtns{width:100%;justify-content:flex-end}}
 </style>
 </head>
@@ -385,6 +394,7 @@ const hasExtra = d => !!d.extra && Object.values(d.extra).some(v=>v>0);
 function prune(){
   const out = {start:LOG.start, days:{}};
   if (progOf(LOG)) out.program = LOG.program;   // program latihan buatan pengguna (field baru v2.8)
+  if (bodyOf(LOG)) out.body = LOG.body;         // profil tubuh & riwayat berat (field baru v2.9)
   for (const [k,d] of Object.entries(LOG.days)){
     if (Object.values(d.done||{}).some(Boolean) || d.pushups>0 || d.water>0 || d.steps>0 || hasExtra(d)) out.days[k] = d;
   }
@@ -594,7 +604,8 @@ function renderHud(){
     h('div',{class:'chips'},
       h('span',{class:'chip o'}, '🔥 Streak '+st+' hari'),
       h('span',{class:'chip y'}, '+'+todayXP+' XP hari ini'),
-      h('span',{class:'chip g'}, 'Hari sempurna = +'+BONUS_PERFECT+' XP'))
+      h('span',{class:'chip g'}, 'Hari sempurna = +'+BONUS_PERFECT+' XP'),
+      weighDue().due ? h('button',{class:'chip y weigh',onclick:()=>openSettings('profil')}, weighDue().first ? '⚖️ Catat berat pertamamu' : '⚖️ Hari menimbang') : '')
   );
 }
 function renderDay(){
@@ -948,11 +959,11 @@ async function initAuth(){
 const SYNC = {uid:null, ready:false, busy:false, again:false, rev:0, starting:false, lastPull:0};
 let SYNCST = lsGet('sync') || {};
 const syncSave = () => lsSet('sync', SYNCST);
-const isEmptyLog = l => !l || ((!l.days || Object.keys(l.days).length === 0) && !progOf(l));
+const isEmptyLog = l => !l || ((!l.days || Object.keys(l.days).length === 0) && !progOf(l) && !bodyOf(l));
 const canon = x => x && typeof x === 'object'
   ? (Array.isArray(x) ? '['+x.map(canon).join(',')+']' : '{'+Object.keys(x).sort().map(k=>JSON.stringify(k)+':'+canon(x[k])).join(',')+'}')
   : JSON.stringify(x);
-const sameLog = (a,b) => canon((a&&a.days)||{}) === canon((b&&b.days)||{}) && canon(progOf(a)) === canon(progOf(b));
+const sameLog = (a,b) => canon((a&&a.days)||{}) === canon((b&&b.days)||{}) && canon(progOf(a)) === canon(progOf(b)) && canon(bodyOf(a)) === canon(bodyOf(b));
 function markLocalChange(){
   if (store.mode === 'cloud') return;
   SYNC.rev++;
@@ -1094,6 +1105,7 @@ function parseImport(text){
   const out = clone(log);
   for (const d of Object.values(out.days)) if (!d.done || typeof d.done !== 'object') d.done = {};
   if (out.program != null) checkProgram(out.program);
+  if (out.body != null) checkBody(out.body);
   return out;
 }
 function downloadText(text, name){
@@ -1121,7 +1133,7 @@ function doImport(log){
 // Akun & data sekarang ada di halaman Pengaturan. renderAcct() dipanggil dari banyak tempat: cukup gambar ulang Pengaturan.
 function renderAcct(){ if (SET.open) renderSettings(); }
 function acctView(el){
-  const name = PROFILE && PROFILE.name || 'Tamu';
+  const name = displayName();
   const akun = PROFILE && PROFILE.mode === 'akun';
   el.append(
     h('h2',{},'🔐 Akun'),
@@ -1196,7 +1208,7 @@ function dataView(el){
 }
 
 /* ---------- halaman Pengaturan ---------- */
-const APP_VERSION = '2.8';
+const APP_VERSION = '2.9';
 const DAY_KEYS = ['minggu','senin','selasa','rabu','kamis','jumat','sabtu'];
 const RPE = ['', 'Sangat ringan, hampir tanpa usaha', 'Ringan, bisa ngobrol santai', 'Ringan, napas sedikit naik',
   'Sedang, mulai berkeringat', 'Sedang, masih bisa bicara kalimat pendek', 'Agak berat, bicara mulai sulit',
@@ -1208,6 +1220,7 @@ const numIn = v => Number(String(v==null?'':v).trim().replace(',','.'));
 
 function openSettings(tab){
   if (tab) SET.tab = tab;
+  PF = null;
   SET.open = true; document.body.classList.add('set-open');
   renderNav(); renderSettings(); window.scrollTo(0,0);
 }
@@ -1228,17 +1241,140 @@ function renderNav(){
 function renderSettings(){
   const el = $('#settings'); if (!el) return;
   const nav = h('nav',{class:'panel setnav'},
-    SET_TABS.map(([k,t])=>h('button',{class:'snav'+(SET.tab===k?' on':''),onclick:()=>{ SET.tab = k; renderSettings(); }}, t)),
+    SET_TABS.map(([k,t])=>h('button',{class:'snav'+(SET.tab===k?' on':''),onclick:()=>{ SET.tab = k; PF = null; renderSettings(); }}, t)),
     h('div',{class:'sub ver'},'Versi '+APP_VERSION));
   const body = h('section',{class:'panel setbody'});
   try{
-    if (SET.tab==='profil') body.append(h('h2',{},'👤 Profil'),
-      h('div',{class:'sub'},'Segera hadir (v2.9): nama, tinggi & berat badan yang bisa diperbarui berkala. Nanti dipakai juga oleh menu Diet.'));
+    if (SET.tab==='profil') profileView(body);
     else if (SET.tab==='akun') acctView(body);
     else if (SET.tab==='data') dataView(body);
     else programView(body);
   }catch(e){ body.replaceChildren(h('b',{},'Terjadi kesalahan'), h('div',{class:'sub'}, String(e&&e.message||e))); }
   el.replaceChildren(nav, body);
+}
+
+/* --- profil tubuh (v2.9) ---
+   Field baru LOG.body = {name, sex:'l'|'p', birth:'YYYY-MM-DD', height:cm, target:kg, weights:{'YYYY-MM-DD':kg}}
+   Tidak memberi XP. Dipakai untuk BMI sekarang dan kalkulator kalori (menu Diet) nanti. */
+const WEIGH_EVERY = 7;   // pengingat "hari menimbang" muncul kalau sudah 7 hari sejak terakhir menimbang
+function bodyOf(log){ return (log && log.body && typeof log.body === 'object' && !Array.isArray(log.body)) ? log.body : null; }
+const displayName = () => { const b = bodyOf(LOG); return (b && b.name) || (PROFILE && PROFILE.name) || 'Tamu'; };
+function weightList(){ const b = bodyOf(LOG), w = (b && b.weights) || {}; return Object.keys(w).filter(k=>k <= TODAY).sort().map(k=>({date:k, kg:w[k]})); }
+function ageOf(birth){
+  if (!birth) return null;
+  const b = parse(birth), t = parse(TODAY);
+  let a = t.getFullYear() - b.getFullYear();
+  if (t.getMonth() < b.getMonth() || (t.getMonth() === b.getMonth() && t.getDate() < b.getDate())) a--;
+  return a;
+}
+// Kategori BMI menurut Kemenkes RI
+function bmiInfo(kg, cm){
+  if (!kg || !cm) return null;
+  const v = kg / Math.pow(cm/100, 2);
+  const cat = v < 18.5 ? ['Kurus','o'] : v <= 25 ? ['Normal','g'] : v <= 27 ? ['Gemuk (berat berlebih)','y'] : ['Obesitas','o'];
+  return {v, cat:cat[0], cls:cat[1]};
+}
+function weighDue(){
+  const w = weightList();
+  if (!w.length) return {due:true, first:true};
+  const days = diffDays(w[w.length-1].date, TODAY);
+  return {due: days >= WEIGH_EVERY, days};
+}
+let PF = null;   // isian form Profil yang sedang diedit
+function profileView(el){
+  const b = bodyOf(LOG) || {};
+  if (!PF) PF = {name:b.name || (PROFILE && PROFILE.name) || '', sex:b.sex || '', birth:b.birth || '', height:b.height ? String(b.height) : '',
+    target:b.target ? String(b.target) : '', err:'', wdate:TODAY, wval:'', werr:''};
+  const inp = (key, attrs) => { const i = h('input',{class:'field sm',value:PF[key],...attrs}); i.addEventListener('input', ()=>{ PF[key] = i.value; }); return i; };
+  const setBody = fn => { const nb = clone(bodyOf(LOG) || {}); fn(nb); LOG.body = nb; save(); render(); };
+
+  // ringkasan berat & BMI
+  const w = weightList(), last = w[w.length-1], first = w[0];
+  const bmi = last ? bmiInfo(last.kg, b.height) : null;
+  const card = (label, val, sub) => h('div',{class:'stat'}, h('div',{class:'sub'}, label), h('b',{}, val), sub ? h('div',{class:'sub',style:'font-size:11px'}, sub) : '');
+  const diff = (a, c) => (c - a > 0 ? '+' : c - a < 0 ? '−' : '±') + fmtDec(Math.abs(c - a)) + ' kg';
+  el.append(h('h2',{},'👤 Profil'),
+    h('div',{class:'stats'},
+      card('Berat terakhir', last ? fmtDec(last.kg)+' kg' : '–', last ? longDate(last.date) : 'belum dicatat'),
+      card('Sejak mulai', w.length > 1 ? diff(first.kg, last.kg) : '–', w.length > 1 ? 'dari '+fmtDec(first.kg)+' kg' : 'perlu 2 catatan'),
+      card('BMI', bmi ? fmtDec(bmi.v) : '–', bmi ? h('span',{class:'chip '+bmi.cls,style:'padding:1px 8px;display:inline-block;margin-top:2px'}, bmi.cat) : (b.height ? 'catat berat dulu' : 'isi tinggi badan dulu')),
+      card('Ke target', last && b.target ? diff(last.kg, b.target).replace(/^[+−±]/, m=>m==='−'?'turun ':m==='+'?'naik ':'') : '–', b.target ? 'target '+fmtDec(b.target)+' kg' : 'target belum diisi')));
+
+  // catat berat
+  const dIn = h('input',{class:'field sm',type:'date',value:PF.wdate,max:TODAY,'aria-label':'Tanggal menimbang'});
+  dIn.addEventListener('input', ()=>{ PF.wdate = dIn.value; });
+  const wIn = inp('wval',{type:'number',inputmode:'decimal',min:'30',max:'300',step:'0.1',placeholder:last ? fmtDec(last.kg).replace(',','.') : 'mis. 80.5','aria-label':'Berat (kg)'});
+  const addW = () => {
+    const kg = Math.round(numIn(PF.wval)*10)/10;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(PF.wdate) || PF.wdate > TODAY) { PF.werr = 'Pilih tanggal yang benar (tidak boleh setelah hari ini).'; return renderSettings(); }
+    if (!(kg >= 30 && kg <= 300)) { PF.werr = 'Isi berat antara 30 dan 300 kg.'; return renderSettings(); }
+    setBody(nb=>{ nb.weights = nb.weights || {}; nb.weights[PF.wdate] = kg; });
+    toast('Berat '+fmtDec(kg)+' kg dicatat');
+    PF.wval = ''; PF.werr = ''; PF.wdate = TODAY; renderSettings();
+  };
+  wIn.addEventListener('keydown', e=>{ if (e.key==='Enter'){ e.preventDefault(); addW(); } });
+  const due = weighDue();
+  el.append(h('div',{class:'io'},
+    h('div',{class:'row between'}, h('b',{},'⚖️ Catat berat badan'),
+      due.due ? h('span',{class:'chip y'}, due.first ? 'belum pernah' : 'hari menimbang') : h('span',{class:'sub'}, 'menimbang lagi '+(WEIGH_EVERY-due.days)+' hari lagi')),
+    h('div',{class:'sub',style:'margin:4px 0 8px'},'Paling akurat: pagi hari setelah bangun & ke kamar mandi, sebelum makan. Satu tanggal = satu catatan (mencatat ulang akan mengganti).'),
+    h('div',{class:'wform'},
+      h('div',{}, h('label',{class:'lb'},'Tanggal'), dIn),
+      h('div',{}, h('label',{class:'lb'},'Berat (kg)'), wIn),
+      h('button',{class:'btn pri',onclick:addW},'Catat')),
+    PF.werr ? h('div',{class:'lerr',style:'margin-top:6px'}, PF.werr) : '',
+    w.length ? h('div',{class:'wlist'}, [...w].reverse().map((r,i,arr)=>{
+      const prev = arr[i+1];
+      return h('div',{class:'wrow'},
+        h('span',{style:'flex:1'}, longDate(r.date)),
+        prev ? h('span',{class:'sub'}, diff(prev.kg, r.kg)) : '',
+        h('b',{}, fmtDec(r.kg)+' kg'),
+        h('button',{class:'sb','aria-label':'Hapus catatan '+r.date,onclick:()=>{
+          if (!confirm('Hapus catatan berat '+longDate(r.date)+'?')) return;
+          setBody(nb=>{ delete nb.weights[r.date]; }); renderSettings(); }},'🗑'));
+    })) : ''));
+
+  // data diri
+  const sexBtn = (v, label) => h('button',{class:'mchip'+(PF.sex===v?' on':''),onclick:()=>{ PF.sex = PF.sex===v ? '' : v; renderSettings(); }}, label);
+  const age = ageOf(PF.birth && /^\d{4}-\d{2}-\d{2}$/.test(PF.birth) ? PF.birth : '');
+  const bIn = inp('birth',{type:'date',max:TODAY,'aria-label':'Tanggal lahir'});
+  bIn.addEventListener('change', ()=>renderSettings());
+  const saveProfile = () => {
+    const name = PF.name.trim().slice(0,24), height = Math.round(numIn(PF.height)*10)/10, target = Math.round(numIn(PF.target)*10)/10;
+    const fail = m => { PF.err = m; renderSettings(); };
+    if (!name) return fail('Isi nama tampilan dulu.');
+    if (PF.birth && (!/^\d{4}-\d{2}-\d{2}$/.test(PF.birth) || PF.birth > TODAY || PF.birth < '1900-01-01')) return fail('Tanggal lahir tidak benar.');
+    if (String(PF.height).trim() && !(height >= 100 && height <= 250)) return fail('Isi tinggi antara 100 dan 250 cm.');
+    if (String(PF.target).trim() && !(target >= 30 && target <= 300)) return fail('Isi target berat antara 30 dan 300 kg, atau kosongkan.');
+    setBody(nb=>{
+      nb.name = name;
+      if (PF.sex) nb.sex = PF.sex; else delete nb.sex;
+      if (PF.birth) nb.birth = PF.birth; else delete nb.birth;
+      if (String(PF.height).trim()) nb.height = height; else delete nb.height;
+      if (String(PF.target).trim()) nb.target = target; else delete nb.target;
+    });
+    PF = null; renderSettings(); toast('Profil disimpan');
+  };
+  el.append(h('div',{style:'margin-top:16px'},
+    h('b',{},'🪪 Data diri'),
+    h('div',{class:'grid2',style:'margin-top:8px'},
+      h('div',{}, h('label',{class:'lb'},'Nama tampilan'), inp('name',{maxlength:'24',placeholder:'mis. Budi'})),
+      h('div',{}, h('label',{class:'lb'},'Jenis kelamin'), h('div',{class:'mchips',style:'padding-top:4px'}, sexBtn('l','Laki-laki'), sexBtn('p','Perempuan'))),
+      h('div',{}, h('label',{class:'lb'},'Tanggal lahir'+(age!=null && age >= 0 ? ' · umur '+age+' th' : '')), bIn),
+      h('div',{}, h('label',{class:'lb'},'Tinggi badan (cm)'), inp('height',{type:'number',inputmode:'decimal',min:'100',max:'250',step:'0.5',placeholder:'mis. 165'})),
+      h('div',{}, h('label',{class:'lb'},'Target berat (kg, opsional)'), inp('target',{type:'number',inputmode:'decimal',min:'30',max:'300',step:'0.5',placeholder:'mis. 70'}))),
+    h('div',{class:'sub'},'Data ini tidak memberi XP. Disimpan bersama data latihanmu (ikut sinkron & ekspor) dan nanti dipakai menu Diet.'),
+    PF.err ? h('div',{class:'lerr',style:'margin-top:8px'}, PF.err) : '',
+    h('div',{class:'acct-btns'}, h('button',{class:'btn pri',onclick:saveProfile},'Simpan profil'))));
+}
+function checkBody(b){
+  const bad = msg => { throw new Error('Profil di file ini rusak: '+msg); };
+  if (typeof b !== 'object' || Array.isArray(b)) bad('bentuknya tidak dikenali.');
+  for (const k of ['height','target']) if (b[k] != null && (typeof b[k] !== 'number' || !isFinite(b[k]))) bad(k+' bukan angka.');
+  if (b.weights != null){
+    if (typeof b.weights !== 'object' || Array.isArray(b.weights)) bad('riwayat berat tidak dikenali.');
+    for (const [k,v] of Object.entries(b.weights)) if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || typeof v !== 'number' || !isFinite(v)) bad('catatan berat "'+k+'" tidak dikenali.');
+  }
 }
 
 /* --- program latihan: draf diedit dulu, baru disimpan sebagai versi yang berlaku mulai hari ini --- */

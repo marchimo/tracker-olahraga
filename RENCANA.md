@@ -92,6 +92,9 @@ Yang perlu diketahui:
   mengubah XP/otot membuat latihan versi baru. Disimpan sebagai field baru di dokumen `log` (`prune()` harus ikut menyimpannya).
 - Nanti: tantangan berisi latihan dasar sebagai patokan (benchmark) kemampuan.
 
+**Profil (v2.9)** — di branch `fitur-profil`, menunggu review: nama, jenis kelamin, tanggal lahir, tinggi, target berat,
+riwayat berat (tanpa XP), BMI (kategori Kemenkes), pengingat "hari menimbang" tiap 7 hari.
+
 **Ide 2 — Menu Diet**
 - Dua menu utama: Latihan (tampilan sekarang) dan Diet. Anatomi tetap ada.
 - Kalkulator BMI & kebutuhan kalori harian (pakai tinggi & berat dari Profil; berat bisa diperbarui berkala).

@@ -84,6 +84,11 @@ Itu data uji coba, bukan data asli pengguna. Untuk menguji PWA/service worker pe
   (yang lama diberi `old:true`). Ganti nama/keterangan boleh di tempat.
 - Impor/ekspor program memakai JSON berbahasa Indonesia (`hari`, `latihan`, `nama`, `ringan`, `keterangan`, `xp`, `otot`).
 
+## Profil tubuh (v2.9)
+- Field baru `log.body = {name, sex:'l'|'p', birth, height, target, weights:{"YYYY-MM-DD": kg}}`, ikut `prune()`,
+  sinkron (`sameLog`/`isEmptyLog` memperhitungkannya) dan ekspor/impor (`checkBody`). Tidak memberi XP.
+- BMI pakai kategori Kemenkes RI. Chip "⚖️ Hari menimbang" di HUD muncul kalau ≥ `WEIGH_EVERY` (7) hari sejak catatan terakhir.
+
 ## Isi aplikasi
 - Kiri: peta anatomi depan & belakang, 12 kelompok otot dengan level masing-masing.
 - Kanan: HUD level/gelar/streak, quest harian sesuai jadwal mingguan (`SCH`), Mading Quest opsional (`BOARD`)
