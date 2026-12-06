@@ -197,6 +197,24 @@ select.field{cursor:pointer}
 .wlist{margin-top:10px;display:flex;flex-direction:column;gap:4px}
 .wrow{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:10px;background:var(--panel);font-size:14px}
 @media(max-width:420px){.wform{grid-template-columns:1fr 1fr}.wform .btn{grid-column:1/-1}}
+/* ---- menu Diet ---- */
+body.diet .train{display:none!important}
+body:not(.diet) .diet-only{display:none!important}
+.dout{fill:none;stroke:#3a4656;stroke-width:1.5}
+.dout.over{stroke:#f87171;stroke-width:2}
+.dline{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:6 5;opacity:.75}
+.dlt{fill:var(--ink);font-size:11px;font-weight:700;opacity:.8}
+.meal{display:grid;grid-template-columns:80px minmax(0,1fr) 90px 80px 32px;gap:8px;align-items:center;margin-bottom:6px}
+.meal.mh{font-size:11px;color:var(--mute);font-weight:600;margin-bottom:2px}
+.meal .ml{font-size:13px;font-weight:700;color:var(--mute)}
+.bar.over>i{background:linear-gradient(90deg,var(--hot),#f87171)}
+.stat.tgt{background:rgba(74,222,128,.12);border:1px solid var(--acc)}
+.stat.tgt b{color:var(--acc)}
+.cups{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin:6px 0}
+.cup{width:18px;height:24px;border:2px solid #38bdf8;border-top:0;border-radius:0 0 6px 6px;opacity:.45}
+.cup.on{background:#38bdf8;opacity:1}
+.wd.over{background:rgba(251,146,60,.18)}
+@media(max-width:560px){.meal{grid-template-columns:1fr 1fr 32px}.meal .ml{grid-column:1/-1}.meal input:first-of-type{grid-column:1/-1}.meal.mh{display:none}}
 @media(max-width:520px){.exrow{flex-wrap:wrap}.exrow .tx{flex:1 1 calc(100% - 80px)}.exbtns{width:100%;justify-content:flex-end}}
 </style>
 </head>
@@ -212,7 +230,8 @@ select.field{cursor:pointer}
 <nav class="topnav" id="topnav"></nav>
 <div class="app">
   <aside class="panel left">
-    <div class="row between"><h1>Anatomi</h1><span class="status" id="status">Menyambungkan…</span></div>
+    <div class="row between"><h1 id="lefttitle">Anatomi</h1><span class="status" id="status">Menyambungkan…</span></div>
+    <div class="train">
     <svg class="body" id="svg" viewBox="0 0 420 380" role="img" aria-label="Peta otot tubuh depan dan belakang"></svg>
     <div class="legend">
       <span><i style="background:var(--base)"></i>Belum dilatih</span>
@@ -221,14 +240,25 @@ select.field{cursor:pointer}
     </div>
     <div class="mlist" id="mlist"></div>
     <div class="info" id="info"><span class="sub">Ketuk otot di gambar untuk melihat detailnya.</span></div>
+    </div>
+    <div class="diet-only">
+      <svg class="body" id="dsvg" viewBox="0 0 420 380" role="img" aria-label="Tubuh terisi sesuai kalori yang dimakan"></svg>
+      <div id="dleft"></div>
+    </div>
   </aside>
-  <main class="right">
+  <main class="right train">
     <section class="panel" id="hud"></section>
     <section class="panel" id="day"></section>
     <section class="panel board" id="board"></section>
     <section class="panel" id="push"></section>
     <section class="panel" id="week"></section>
     <section class="panel" id="steps"></section>
+  </main>
+  <main class="right diet-only">
+    <section class="panel" id="dtarget"></section>
+    <section class="panel" id="dfood"></section>
+    <section class="panel" id="ddrink"></section>
+    <section class="panel" id="dweek"></section>
   </main>
 </div>
 <div class="settings" id="settings"></div>
@@ -397,7 +427,7 @@ function prune(){
   if (progOf(LOG)) out.program = LOG.program;   // program latihan buatan pengguna (field baru v2.8)
   if (bodyOf(LOG)) out.body = LOG.body;         // profil tubuh & riwayat berat (field baru v2.9)
   for (const [k,d] of Object.entries(LOG.days)){
-    if (Object.values(d.done||{}).some(Boolean) || d.pushups>0 || d.water>0 || d.steps>0 || hasExtra(d)) out.days[k] = d;
+    if (Object.values(d.done||{}).some(Boolean) || d.pushups>0 || d.water>0 || d.steps>0 || hasExtra(d) || hasFood(d) || d.drink>0) out.days[k] = d;   // hasFood/drink: catatan Diet (v3.0)
   }
   return out;
 }
@@ -493,7 +523,7 @@ function streak(){
 }
 
 /* ---------- UI state ---------- */
-const S = {date:TODAY, sel:null};
+const S = {date:TODAY, sel:null, mode:'latihan'};   // mode: 'latihan' | 'diet' (menu atas)
 function toast(text, cls){
   const t = h('div',{class:'toast'+(cls?' '+cls:'')}, text);
   document.body.append(t); setTimeout(()=>t.remove(), 1500);
@@ -745,8 +775,11 @@ function renderWeek(){
     sDays ? h('div',{class:'sub',style:'margin-top:2px'}, '👟 Rata-rata ≈ '+fmtNum(roundSteps(sSum/sDays))+' langkah/hari ('+sDays+' hari diisi)') : '');
 }
 function render(){
-  try{ renderHud(); renderDay(); renderBoard(); renderWeek(); renderSteps(); renderLeft(); }
-  catch(e){ $('#day').replaceChildren(h('b',{},'Terjadi kesalahan'), h('div',{class:'sub'}, String(e&&e.message||e))); }
+  try{
+    if (S.mode === 'diet'){ renderDiet(); renderDietLeft(); return; }
+    renderHud(); renderDay(); renderBoard(); renderWeek(); renderSteps(); renderLeft();
+  }
+  catch(e){ $(S.mode === 'diet' ? '#dfood' : '#day').replaceChildren(h('b',{},'Terjadi kesalahan'), h('div',{class:'sub'}, String(e&&e.message||e))); }
 }
 
 /* ---------- akun (Supabase) ----------
@@ -1208,8 +1241,217 @@ function dataView(el){
   }
 }
 
+/* ---------- menu Diet (v3.0) ----------
+   Per hari: days[date].food = {m1:{k,p,n}, m2, m3, s:[{k,p,n}]}  (k = kkal, p = protein gram, n = catatan)
+             days[date].drink = jumlah gelas (250 ml)
+   Field baru, sengaja TIDAK memakai `water` lama (itu masih memberi bonus XP). Diet tidak memberi XP.
+   Tujuan & aktivitas disimpan di LOG.body.goal / LOG.body.act. */
+const FOOD_SLOTS = [['m1','Makan 1'],['m2','Makan 2'],['m3','Makan 3']];
+const DRINK_GOAL = 8, GLASS_ML = 250;
+const ACTS = [['jarang','Jarang olahraga',1.2],['ringan','Ringan (1–3×/minggu)',1.375],['sedang','Sedang (3–5×/minggu)',1.55],['berat','Berat (6–7×/minggu)',1.725]];
+const GOALS = [['turun','Turun ±0,5 kg/minggu',-500],['tetap','Pertahankan berat',0],['naik','Naik ±0,25 kg/minggu',250]];
+const fmtK = n => fmtNum(Math.round(n||0));
+function foodItems(d){
+  const f = d && d.food; if (!f || typeof f !== 'object') return [];
+  return [...FOOD_SLOTS.map(([k])=>f[k]).filter(x=>x && typeof x === 'object'), ...(Array.isArray(f.s) ? f.s.filter(x=>x && typeof x === 'object') : [])];
+}
+const kcalOf = d => foodItems(d).reduce((s,x)=>s + (Number(x.k)||0), 0);
+const protOf = d => foodItems(d).reduce((s,x)=>s + (Number(x.p)||0), 0);
+const hasFood = d => foodItems(d).some(x=>(Number(x.k)||0) > 0 || (Number(x.p)||0) > 0 || String(x.n||'').trim());
+function weightAt(date){ const w = weightList(); let r = null; for (const x of w) if (x.date <= date) r = x; return r || w[0] || null; }
+// Kebutuhan kalori: BMR Mifflin-St Jeor × faktor aktivitas, lalu ditambah/dikurangi sesuai tujuan.
+function dietCalc(date){
+  const b = bodyOf(LOG) || {}, w = weightAt(date), age = ageOf(b.birth), missing = [];
+  if (!b.sex) missing.push('jenis kelamin');
+  if (!b.birth) missing.push('tanggal lahir');
+  if (!b.height) missing.push('tinggi badan');
+  if (!w) missing.push('berat badan');
+  if (missing.length) return {missing};
+  const act = ACTS.find(a=>a[0]===b.act) || ACTS[1], goal = GOALS.find(g=>g[0]===b.goal) || GOALS[0];
+  const bmr = 10*w.kg + 6.25*b.height - 5*age + (b.sex === 'p' ? -161 : 5);
+  const tdee = bmr * act[2];
+  let target = tdee + goal[2], floored = false;
+  const floor = Math.max(b.sex === 'p' ? 1200 : 1500, bmr);   // batas bawah supaya defisit tidak berlebihan
+  if (goal[2] < 0 && target < floor){ target = floor; floored = true; }
+  return {bmr:Math.round(bmr), tdee:Math.round(tdee), target:Math.round(target/10)*10, floored, act, goal, w, age};
+}
+function setMode(m){
+  if (SET.open){ closeSettings(); if (SET.open) return; }
+  S.mode = m;
+  document.body.classList.toggle('diet', m === 'diet');
+  $('#lefttitle').textContent = m === 'diet' ? 'Kalori hari ini' : 'Anatomi';
+  renderNav(); render(); window.scrollTo(0,0);
+}
+
+/* anatomi "gelas kalori": bentuk otot dipakai sebagai wadah yang terisi dari kaki ke atas */
+const DSV = {}, D_TOP = 14, D_BOT = 355;
+function buildDietSvg(){
+  const svg = $('#dsvg'); if (!svg) return;
+  const defs = sv('defs',{}), clip = sv('clipPath',{id:'dclip'}), out = sv('g',{class:'dout'});
+  for (const [, view, shape, attrs] of SHAPES){
+    const a = {...attrs}; if (view) a.transform = 'translate(220,0)';
+    clip.append(sv(shape, a)); out.append(sv(shape, a));
+  }
+  defs.append(clip);
+  const g = sv('g',{'clip-path':'url(#dclip)'});
+  g.append(sv('rect',{x:0,y:0,width:420,height:380,fill:'var(--base)'}));
+  DSV.lv = sv('rect',{x:0,y:D_BOT,width:420,height:0}); g.append(DSV.lv);
+  DSV.out = out;
+  DSV.line = sv('line',{x1:2,x2:418,y1:0,y2:0,class:'dline'});
+  DSV.lt = sv('text',{x:418,y:0,class:'dlt','text-anchor':'end'});
+  const l1 = sv('text',{x:100,y:374,class:'lbl'}); l1.textContent = 'DEPAN';
+  const l2 = sv('text',{x:320,y:374,class:'lbl'}); l2.textContent = 'BELAKANG';
+  svg.append(defs, g, out, DSV.line, DSV.lt, l1, l2);
+}
+function renderDietLeft(){
+  if (!DSV.lv) return;
+  const c = dietCalc(S.date), d = LOG.days[S.date], kcal = kcalOf(d), el = $('#dleft');
+  const H = D_BOT - D_TOP;
+  if (c.missing){
+    DSV.lv.setAttribute('height', 0); DSV.line.style.display = 'none'; DSV.lt.textContent = '';
+    DSV.out.classList.remove('over');
+    el.replaceChildren(h('div',{class:'big',style:'font-size:34px'}, fmtK(kcal), h('small',{class:'sub',style:'font-size:14px'},' kkal')),
+      h('div',{class:'sub',style:'text-align:center'}, 'Lengkapi Profil untuk melihat target.'));
+    return;
+  }
+  const hgt = H * Math.min(kcal, c.tdee) / c.tdee, ty = D_BOT - H * c.target / c.tdee;
+  const st = kcal <= c.target ? ['g','Sesuai target', kcal ? 'Sisa '+fmtK(c.target-kcal)+' kkal ke target' : 'Belum ada makanan dicatat']
+           : kcal <= c.tdee ? ['y','Lewat target', fmtK(kcal-c.target)+' kkal di atas target, masih di bawah kebutuhan']
+           : ['o','Lewat kebutuhan', '+'+fmtK(kcal-c.tdee)+' kkal di atas kebutuhan (TDEE)'];
+  DSV.lv.setAttribute('y', D_BOT - hgt); DSV.lv.setAttribute('height', hgt);
+  DSV.lv.setAttribute('fill', st[0]==='g' ? 'var(--acc)' : st[0]==='y' ? 'var(--acc2)' : '#f87171');
+  DSV.out.classList.toggle('over', kcal > c.tdee);
+  DSV.line.style.display = ''; DSV.line.setAttribute('y1', ty); DSV.line.setAttribute('y2', ty);
+  DSV.lt.setAttribute('y', ty - 4); DSV.lt.textContent = 'target '+fmtK(c.target);
+  el.replaceChildren(
+    h('div',{class:'big',style:'font-size:34px'}, fmtK(kcal), h('small',{class:'sub',style:'font-size:14px'},' / '+fmtK(c.target)+' kkal')),
+    h('div',{style:'text-align:center'}, h('span',{class:'chip '+st[0]}, st[1])),
+    h('div',{class:'sub',style:'text-align:center;margin-top:6px'}, st[2]),
+    h('div',{class:'legend',style:'justify-content:center;margin-top:10px'},
+      h('span',{}, h('i',{style:'background:var(--acc)'}),'Sesuai target'),
+      h('span',{}, h('i',{style:'background:var(--acc2)'}),'Lewat target'),
+      h('span',{}, h('i',{style:'background:#f87171'}),'Lewat kebutuhan')),
+    h('div',{class:'sub',style:'text-align:center;font-size:12px'}, 'Garis putus-putus = target. Penuh sampai kepala = kebutuhan (TDEE) '+fmtK(c.tdee)+' kkal.'));
+}
+
+function renderDiet(){
+  const date = S.date, d = getDay(date), c = dietCalc(date);
+  const b = bodyOf(LOG) || {};
+
+  // --- target kalori ---
+  const tEl = $('#dtarget'); tEl.replaceChildren(h('h2',{},'🎯 Target kalori harian'));
+  if (c.missing){
+    tEl.append(h('div',{class:'sub'}, 'Untuk menghitung target, lengkapi dulu di Profil: '+c.missing.join(', ')+'.'),
+      h('div',{class:'acct-btns'}, h('button',{class:'btn pri',onclick:()=>openSettings('profil')},'Buka Profil')));
+  } else {
+    const setB = (k, v) => { const nb = clone(bodyOf(LOG) || {}); nb[k] = v; LOG.body = nb; save(); render(); };
+    const sel = (k, list, cur) => { const s = h('select',{class:'field sm'}, list.map(o=>h('option',{value:o[0],selected:o[0]===cur[0]}, o[1])));
+      s.addEventListener('change', ()=>setB(k, s.value)); return s; };
+    tEl.append(
+      h('div',{class:'sub',style:'margin:-4px 0 10px'}, 'Dari Profil: '+c.age+' th · '+fmtDec(b.height)+' cm · '+fmtDec(c.w.kg)+' kg ('+(c.w.date===date?'hari ini':'catatan '+longDate(c.w.date))+')'),
+      h('div',{class:'stats'},
+        h('div',{class:'stat'}, h('div',{class:'sub'},'BMR (istirahat total)'), h('b',{}, fmtK(c.bmr))),
+        h('div',{class:'stat'}, h('div',{class:'sub'},'Kebutuhan (TDEE)'), h('b',{}, fmtK(c.tdee))),
+        h('div',{class:'stat tgt'}, h('div',{class:'sub'},'Target'), h('b',{}, fmtK(c.target)), h('div',{class:'sub',style:'font-size:11px'},'kkal per hari'))),
+      h('div',{class:'grid2'},
+        h('div',{}, h('label',{class:'lb'},'Tujuan'), sel('goal', GOALS, c.goal)),
+        h('div',{}, h('label',{class:'lb'},'Aktivitas'), sel('act', ACTS, c.act))),
+      c.floored ? h('div',{class:'sub',style:'font-size:12px'}, 'Target dibatasi minimal '+fmtK(c.target)+' kkal supaya defisit tidak berlebihan.') : '');
+  }
+
+  // --- catatan makan ---
+  const fEl = $('#dfood'); fEl.replaceChildren();
+  fEl.append(h('div',{class:'datebar',style:'margin-bottom:12px'},
+    h('button',{class:'ib','aria-label':'Hari sebelumnya',onclick:()=>{ S.date = addDays(date,-1); render(); }},'‹'),
+    h('div',{class:'t'}, h('b',{}, longDate(date)),
+      date===TODAY ? h('span',{class:'sub'},'Hari ini') : h('button',{class:'btn',style:'margin-top:4px;padding:3px 10px;font-size:12px',onclick:()=>{ S.date = TODAY; render(); }},'Ke hari ini')),
+    h('button',{class:'ib','aria-label':'Hari berikutnya',onclick:()=>{ S.date = addDays(date,1); render(); }},'›')));
+  fEl.append(h('h2',{},'🍽️ Makan'));
+  const food = () => { if (!d.food || typeof d.food !== 'object') d.food = {}; return d.food; };
+  const totalBox = h('div',{});
+  const paintTotal = () => {
+    const kcal = kcalOf(d), prot = protOf(d), tgt = c.missing ? 0 : c.target;
+    const over = tgt && kcal > tgt;
+    totalBox.replaceChildren(
+      h('div',{class:'row',style:'align-items:baseline;margin-top:12px'},
+        h('b',{style:'font-size:24px'}, fmtK(kcal)), h('span',{class:'sub'}, tgt ? ' / '+fmtK(tgt)+' kkal' : ' kkal'),
+        h('span',{style:'flex:1'}),
+        tgt ? h('span',{style:'font-weight:700;color:'+(over?'var(--hot)':'var(--acc)')}, over ? 'lebih '+fmtK(kcal-tgt)+' kkal' : 'sisa '+fmtK(tgt-kcal)+' kkal') : ''),
+      tgt ? h('div',{class:'bar'+(over?' over':'')}, h('i',{style:'width:'+Math.min(100, Math.round(kcal/tgt*100))+'%'})) : '',
+      h('div',{class:'sub',style:'margin-top:6px;font-size:12px'}, prot ? 'Protein hari ini: '+fmtDec(prot)+' g' : 'Protein belum diisi (opsional)'));
+    renderDietLeft(); if ($('#dweek').childElementCount) renderDietWeek();
+  };
+  // satu baris isian. get() mengembalikan objek entri (dibuat kalau perlu), drop() menghapusnya kalau kosong
+  const row = (label, get, peek, drop, delBtn) => {
+    const cur = peek() || {};
+    const note = h('input',{class:'field sm',maxlength:'60',placeholder:'mis. nasi + telur',value:cur.n||'','aria-label':label+' catatan'});
+    const kc = h('input',{class:'field sm',type:'number',inputmode:'numeric',min:'0',max:'10000',step:'10',placeholder:'0',value:cur.k ? String(cur.k) : '','aria-label':label+' kkal'});
+    const pr = h('input',{class:'field sm',type:'number',inputmode:'decimal',min:'0',max:'500',step:'1',placeholder:'–',value:cur.p ? String(cur.p) : '','aria-label':label+' protein (gram)'});
+    const commit = () => {
+      const e = get();
+      const k = Math.round(numIn(kc.value)), p = Math.round(numIn(pr.value)*10)/10, n = note.value.trim().slice(0,60);
+      if (kc.value.trim() && isFinite(k) && k > 0) e.k = Math.min(10000, k); else delete e.k;
+      if (pr.value.trim() && isFinite(p) && p > 0) e.p = Math.min(500, p); else delete e.p;
+      if (n) e.n = n; else delete e.n;
+      drop();
+      save(); paintTotal();
+    };
+    [note, kc, pr].forEach(i=>{ i.addEventListener('change', commit); i.addEventListener('keydown', ev=>{ if (ev.key==='Enter'){ ev.preventDefault(); i.blur(); } }); });
+    return h('div',{class:'meal'}, h('span',{class:'ml'}, label), note, kc, pr, delBtn || h('span',{}));
+  };
+  fEl.append(h('div',{class:'meal mh'}, h('span',{}), h('span',{},'Catatan (opsional)'), h('span',{},'Kkal'), h('span',{},'Protein (g)'), h('span',{})));
+  for (const [k, label] of FOOD_SLOTS){
+    fEl.append(row(label,
+      () => { const f = food(); if (!f[k] || typeof f[k] !== 'object') f[k] = {}; return f[k]; },
+      () => d.food && d.food[k],
+      () => { const f = food(); if (f[k] && !Object.keys(f[k]).length) delete f[k]; }));
+  }
+  const snacks = (d.food && Array.isArray(d.food.s)) ? d.food.s : [];
+  snacks.forEach((s, i)=>{
+    fEl.append(row('Snack '+(snacks.length > 1 ? i+1 : ''),
+      () => food().s[i], () => food().s[i], () => {},
+      h('button',{class:'sb','aria-label':'Hapus snack',onclick:()=>{ food().s.splice(i,1); if (!food().s.length) delete food().s; save(); render(); }},'🗑')));
+  });
+  fEl.append(h('button',{class:'btn',style:'margin-top:8px',onclick:()=>{ const f = food(); if (!Array.isArray(f.s)) f.s = []; f.s.push({}); render();
+    const ins = $('#dfood').querySelectorAll('.meal input[aria-label$="catatan"]'); if (ins.length) ins[ins.length-1].focus(); }},'＋ Tambah snack'),
+    totalBox,
+    h('div',{class:'sub',style:'margin-top:8px;font-size:12px'},'Isi kkal dari label kemasan atau aplikasi/situs kalori. Perkiraan juga tidak apa-apa — yang penting konsisten.'));
+  paintTotal();
+
+  // --- air minum ---
+  const w = Math.max(0, Math.round(Number(d.drink)||0));
+  const setW = n => { n = Math.max(0, Math.min(30, n)); if (n) d.drink = n; else delete d.drink; save(); render(); };
+  $('#ddrink').replaceChildren(
+    h('div',{class:'row between'}, h('h2',{style:'margin:0'},'💧 Air minum'), h('span',{class:'sub'},'1 gelas = '+GLASS_ML+' ml')),
+    h('div',{class:'big'}, w, h('small',{class:'sub',style:'font-size:16px'},' / '+DRINK_GOAL+' gelas')),
+    h('div',{class:'cups'}, Array.from({length:Math.max(DRINK_GOAL, w)}, (_,i)=>h('span',{class:'cup'+(i<w?' on':'')}))),
+    h('div',{class:'sub',style:'text-align:center;margin-top:4px'}, fmtNum(w*GLASS_ML)+' ml'+(w >= DRINK_GOAL ? ' · ✓ target tercapai' : ' · sisa '+(DRINK_GOAL-w)+' gelas')),
+    h('div',{class:'btns',style:'grid-template-columns:1fr 1fr'},
+      h('button',{class:'btn',onclick:()=>setW(w-1)},'−1 gelas'),
+      h('button',{class:'btn blue',onclick:()=>setW(w+1)},'+1 gelas')));
+
+  renderDietWeek();
+}
+function renderDietWeek(){
+  const date = S.date;
+  const mon = mondayOf(date); let n = 0, sum = 0, ok = 0, wn = 0, wsum = 0;
+  const cells = [];
+  for (let i=0;i<7;i++){
+    const dt = addDays(mon,i), dd = LOG.days[dt], k = kcalOf(dd), cc = dietCalc(dt);
+    if (k > 0){ n++; sum += k; if (!cc.missing && k <= cc.target) ok++; }
+    if (dd && dd.drink > 0){ wn++; wsum += dd.drink; }
+    const cls = k > 0 && !cc.missing ? (k <= cc.target ? ' full' : ' over') : '';
+    cells.push(h('div',{class:'wd'+cls+(dt===date?' cur':''),onclick:()=>{ S.date = dt; render(); }},
+      DOWS[parse(dt).getDay()].slice(0,3), h('b',{}, parse(dt).getDate()), h('span',{class:'sub'}, k ? fmtK(k) : '–')));
+  }
+  $('#dweek').replaceChildren(h('h2',{},'📅 Minggu ini'), h('div',{class:'week'}, cells),
+    h('div',{class:'sub',style:'margin-top:8px'}, n ? 'Rata-rata '+fmtK(sum/n)+' kkal/hari · sesuai target '+ok+' dari '+n+' hari dicatat' : 'Belum ada makanan dicatat minggu ini.'),
+    wn ? h('div',{class:'sub',style:'margin-top:2px'}, '💧 Rata-rata '+fmtDec(wsum/wn)+' gelas/hari ('+wn+' hari diisi)') : '',
+    h('div',{class:'sub',style:'margin-top:2px;font-size:12px'}, 'Hijau = sesuai target, oranye = lewat target. Catatan Diet tidak memberi XP.'));
+}
+
 /* ---------- halaman Pengaturan ---------- */
-const APP_VERSION = '2.9';
+const APP_VERSION = '3.0';
 const DAY_KEYS = ['minggu','senin','selasa','rabu','kamis','jumat','sabtu'];
 const RPE = ['', 'Sangat ringan, hampir tanpa usaha', 'Ringan, bisa ngobrol santai', 'Ringan, napas sedikit naik',
   'Sedang, mulai berkeringat', 'Sedang, masih bisa bicara kalimat pendek', 'Agak berat, bicara mulai sulit',
@@ -1234,8 +1476,8 @@ function closeSettings(){
 function renderNav(){
   const el = $('#topnav'); if (!el) return;
   el.replaceChildren(
-    h('button',{class:'tab'+(SET.open?'':' on'),onclick:()=>{ if (SET.open) closeSettings(); }},'🏋️ Latihan'),
-    h('button',{class:'tab soon',onclick:()=>toast('Menu Diet segera hadir')},'🥗 Diet', h('small',{},' · segera')),
+    h('button',{class:'tab'+(!SET.open && S.mode==='latihan'?' on':''),onclick:()=>setMode('latihan')},'🏋️ Latihan'),
+    h('button',{class:'tab'+(!SET.open && S.mode==='diet'?' on':''),onclick:()=>setMode('diet')},'🥗 Diet'),
     h('span',{style:'flex:1'}),
     h('button',{class:'tab'+(SET.open?' on':''),'aria-label':'Pengaturan',onclick:()=>{ if (!SET.open) openSettings(); }},'⚙️ Pengaturan'));
 }
@@ -1713,7 +1955,7 @@ function setupPWA(){
   setupPWA();
   renderNav();
   initAuth();
-  buildSvg();
+  buildSvg(); buildDietSvg();
   const loc = lsGet('log');
   if (loc && loc.days) LOG = clone(loc);
   if (!LOG.start) LOG.start = TODAY;

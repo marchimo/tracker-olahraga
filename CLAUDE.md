@@ -88,6 +88,16 @@ Itu data uji coba, bukan data asli pengguna. Untuk menguji PWA/service worker pe
   sinkron (`sameLog`/`isEmptyLog` memperhitungkannya) dan ekspor/impor (`checkBody`). Tidak memberi XP.
 - BMI pakai kategori Kemenkes RI. Chip "⚖️ Hari menimbang" di HUD muncul kalau ≥ `WEIGH_EVERY` (7) hari sejak catatan terakhir.
 
+## Menu Diet (v3.0)
+- Menu atas Latihan/Diet = `S.mode` + class `body.diet` (`.train` / `.diet-only` disembunyikan bergantian).
+- Per hari: `days[date].food = {m1:{k,p,n}, m2, m3, s:[{k,p,n}]}` (kkal, protein g, catatan) dan `days[date].drink` (gelas 250 ml).
+  `prune()` menyimpan hari yang punya makan/minum. Field `water` lama TIDAK dipakai (masih memberi bonus XP). Diet tidak memberi XP.
+- Target: `dietCalc(date)` = BMR Mifflin-St Jeor × aktivitas (`ACTS`) + tujuan (`GOALS`), batas bawah max(1500/1200, BMR).
+  Tujuan & aktivitas di `log.body.goal` / `log.body.act`. Berat = catatan terakhir ≤ tanggal itu.
+- Anatomi Diet (`buildDietSvg`/`renderDietLeft`): bentuk `SHAPES` jadi clipPath, terisi dari kaki; penuh = TDEE,
+  garis putus-putus = target; hijau ≤ target, kuning ≤ TDEE, merah di atasnya.
+- Tampilan HP (quest di atas anatomi, catatan makan di atas anatomi) BELUM dikerjakan — urutan sudah disepakati di RENCANA.
+
 ## Isi aplikasi
 - Kiri: peta anatomi depan & belakang, 12 kelompok otot dengan level masing-masing.
 - Kanan: HUD level/gelar/streak, quest harian sesuai jadwal mingguan (`SCH`), Mading Quest opsional (`BOARD`)

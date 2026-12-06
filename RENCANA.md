@@ -95,13 +95,17 @@ Yang perlu diketahui:
 **Profil (v2.9)** ✅ selesai: nama, jenis kelamin, tanggal lahir, tinggi, target berat,
 riwayat berat (tanpa XP), BMI (kategori Kemenkes), pengingat "hari menimbang" tiap 7 hari.
 
-**Ide 2 — Menu Diet**
+**Ide 2 — Menu Diet** (v3.0 versi desktop di branch `fitur-diet`, menunggu review)
 - Dua menu utama: Latihan (tampilan sekarang) dan Diet. Anatomi tetap ada.
 - Kalkulator BMI & kebutuhan kalori harian (pakai tinggi & berat dari Profil; berat bisa diperbarui berkala).
-- Input kalori makan 1–3 + snack, dan air minum (field `water` lama masih tersimpan, bisa dipakai lagi).
+- Input kalori makan 1–3 + snack (bisa lebih dari satu), protein opsional, air minum (field baru, bukan `water` lama). Tanpa XP.
+- Target otomatis (Mifflin-St Jeor × aktivitas ± tujuan), tanpa kolom target sendiri. Anatomi = "gelas kalori":
+  terisi dari kaki, penuh = TDEE, garis = target. Hari puasa tanpa label khusus.
+- Nanti (tampilan HP, sudah disepakati urutannya): Latihan = HUD → Quest → Push-up → Anatomi → sisanya;
+  Diet = Catatan makan → Air → Target → Minggu ini → Anatomi.
 
 Lainnya:
-- Tampilan HP: quest di atas gambar anatomi
+- Tampilan HP: quest di atas gambar anatomi (urutan disepakati, lihat Ide 2)
 - Halaman progres: grafik XP per minggu, berat badan
 - Pengaturan: target push-up, jadwal mingguan, quest sendiri
 - Pengingat harian
