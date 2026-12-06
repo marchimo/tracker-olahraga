@@ -8,8 +8,8 @@ Pengguna berbahasa Indonesia. Semua teks di aplikasi dan semua balasan pakai bah
 yang tidak diunggah. Jangan menyalin isinya ke file yang ikut di-commit, termasuk komentar di kode.
 
 ## Status
-- Versi utama yang sedang dipakai masih **v2.5** sebagai artifact di claude.ai (link di `CLAUDE.local.md`).
-  Data asli pengguna tersimpan di database artifact itu, BUKAN di folder ini.
+- Versi utama = situs GitHub Pages (lihat di bawah), data asli di akun Supabase pengguna.
+- Artifact claude.ai lama (v2.5) **sudah pensiun** (6 Des 2026): tidak dipakai lagi untuk mencatat dan tidak diperbarui lagi.
 - Commit pertama di repo ini = v2.5 apa adanya.
 
 ## Arah baru (disepakati Desember 2026): berjalan sendiri di luar artifact
@@ -18,10 +18,10 @@ Pengguna masih awam dan ingin jalur **paling simpel & gratis**. Rencana bertahap
 2. (selesai) Online di **GitHub Pages**: https://marchimo.github.io/tracker-olahraga/
    (repo publik github.com/marchimo/tracker-olahraga, branch `main`, folder root). Setiap `git push` ke `main`
    otomatis memperbarui situs dalam ±1 menit. Kalau `sw.js`/file cache berubah, naikkan nama `CACHE` di `sw.js`.
-3. Nanti: akun & database sungguhan pakai **Supabase** (gratis); dokumen `log` tetap formatnya.
+3. (selesai) Akun & database sungguhan pakai **Supabase** (gratis); dokumen `log` tetap formatnya.
 4. Nanti: berbagi ke orang lain, opsional Play Store (bungkus PWA dengan Capacitor).
 
-Tambahan sejak v2.5 (belum dipasang ke artifact):
+Tambahan sejak v2.5:
 - Layar login **tampilan saja**: profil di localStorage `dt2:profile` = `{name, in}`. Tombol Google "segera hadir".
 - Panel "Akun & data": Ekspor (unduh/salin JSON `{app, format:1, exportedAt, log}`), Impor (pratinjau dulu,
   lalu ganti data), cadangan otomatis sebelum impor di `dt2:backup` = `{at, log}`.
@@ -72,8 +72,7 @@ Itu data uji coba, bukan data asli pengguna. Untuk menguji PWA/service worker pe
 - Fitur baru dicoba dulu, pengguna mereview, baru dijadikan versi utama.
 - Pengguna lebih suka **ditanya dulu** sebelum Claude membangun sesuatu yang besar.
 - Kalau pengguna bertanya "bisa ga …?", jawab pertanyaannya dulu; jangan langsung mengerjakan.
-- Pemasangan ke artifact versi utama dilakukan pengguna lewat chat Claude di claude.ai (lihat `CLAUDE.local.md`).
-  Claude Code tidak perlu (dan sebaiknya tidak) mencoba memasang ke artifact sendiri.
+- Artifact claude.ai sudah pensiun: jangan memasang atau mengubah apa pun di sana.
 
 ## Program latihan bisa diedit (v2.8)
 - Field baru `log.program = {quests:{id:{t,d,xp,m}}, sched:[{from:"YYYY-MM-DD", days:{0..6:{n,fast,q:[id]}}}]}`.

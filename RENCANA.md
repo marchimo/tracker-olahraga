@@ -52,9 +52,9 @@ Ide / permintaan pengguna
 - [x] Login tampilan, ekspor/impor, PWA
 - [x] Hapus bagian air minum
 - [x] Online di GitHub Pages
-- [ ] Nomor versi tampil di aplikasi + riwayat versi di file ini
+- [x] Nomor versi tampil di aplikasi (Pengaturan) + riwayat versi di file ini
 
-### Fase 2 — Akun & database sungguhan ⬅️ **SEKARANG**
+### Fase 2 — Akun & database sungguhan ✅ selesai
 Tujuan: login di HP/browser mana pun, datanya sama.
 
 Layanan: **Supabase** (gratis; login + database Postgres). Login: **email + password** (paling simpel untuk pribadi;
@@ -71,7 +71,7 @@ Langkah kecil:
        Lolos 7 skenario uji dengan server palsu + uji tulis/baca ke Supabase sungguhan (akun pengguna, lalu dikosongkan lagi).
 5. [x] Pengguna review → gabung ke `main` → online (v2.7).
 6. [x] Pindahkan data asli dari artifact claude.ai ke akun pengguna (11 hari, 2.279 XP, Level 7).
-7. [ ] Setelah stabil: artifact claude.ai tidak dipakai lagi untuk mencatat.
+7. [x] Artifact claude.ai dipensiunkan (6 Des 2026): tidak dipakai lagi untuk mencatat.
 
 Yang perlu diketahui:
 - Kunci "anon" Supabase memang boleh terlihat di kode publik. Keamanannya dijaga oleh aturan di langkah 2.
@@ -79,7 +79,7 @@ Yang perlu diketahui:
   kalau terjadi, cukup dibangunkan dari dashboard Supabase.
 - Format data `log` tetap sama, jadi XP dan level tidak berubah.
 
-### Fase 3 — Fitur pribadi tambahan (urutan ditentukan pengguna)
+### Fase 3 — Fitur pribadi tambahan ⬅️ **SEKARANG** (urutan ditentukan pengguna)
 **Ide 1 — Program latihan bisa diedit** ✅ selesai di v2.8
 - Menu Pengaturan ala aplikasi umum: Profil, Akun, Program latihan, Data.
 - Jadwal mingguan & daftar latihan bisa diedit satu per satu atau impor/ekspor JSON.
