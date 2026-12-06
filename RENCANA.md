@@ -95,7 +95,7 @@ Yang perlu diketahui:
 **Profil (v2.9)** ✅ selesai: nama, jenis kelamin, tanggal lahir, tinggi, target berat,
 riwayat berat (tanpa XP), BMI (kategori Kemenkes), pengingat "hari menimbang" tiap 7 hari.
 
-**Ide 2 — Menu Diet** (v3.0 versi desktop di branch `fitur-diet`, menunggu review)
+**Ide 2 — Menu Diet** ✅ v3.0 versi desktop selesai (tampilan HP menyusul)
 - Dua menu utama: Latihan (tampilan sekarang) dan Diet. Anatomi tetap ada.
 - Kalkulator BMI & kebutuhan kalori harian (pakai tinggi & berat dari Profil; berat bisa diperbarui berkala).
 - Input kalori makan 1–3 + snack (bisa lebih dari satu), protein opsional, air minum (field baru, bukan `water` lama). Tanpa XP.
@@ -128,3 +128,4 @@ Lainnya:
 | v2.7 | 5 Des 2026 | Akun sungguhan (Supabase, email + password), data tersinkron ke akun & sama di semua perangkat, tetap jalan offline, mode tanpa akun |
 | v2.8 | 5 Des 2026 | Menu Pengaturan (Akun, Program latihan, Data); jadwal & latihan bisa diedit (berlaku mulai hari ini, XP lama tetap); Bantu hitung XP (durasi atau set & rep × RPE); impor/ekspor program JSON; nomor versi tampil |
 | v2.9 | 6 Des 2026 | Profil (data diri, riwayat berat, BMI kategori Kemenkes, target), pengingat "hari menimbang" tiap 7 hari, favicon di tab browser |
+| v3.0 | 6 Des 2026 | Menu Diet (desktop): target kalori otomatis dari Profil, catatan makan 1–3 + snack + protein opsional, air minum, anatomi "gelas kalori", ringkasan minggu; tanpa XP |
