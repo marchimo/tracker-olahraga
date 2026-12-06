@@ -92,7 +92,7 @@ Yang perlu diketahui:
   mengubah XP/otot membuat latihan versi baru. Disimpan sebagai field baru di dokumen `log` (`prune()` harus ikut menyimpannya).
 - Nanti: tantangan berisi latihan dasar sebagai patokan (benchmark) kemampuan.
 
-**Profil (v2.9)** — di branch `fitur-profil`, menunggu review: nama, jenis kelamin, tanggal lahir, tinggi, target berat,
+**Profil (v2.9)** ✅ selesai: nama, jenis kelamin, tanggal lahir, tinggi, target berat,
 riwayat berat (tanpa XP), BMI (kategori Kemenkes), pengingat "hari menimbang" tiap 7 hari.
 
 **Ide 2 — Menu Diet**
@@ -123,3 +123,4 @@ Lainnya:
 | v2.6 | 5 Des 2026 | Login tampilan, ekspor/impor data, bisa di-install (PWA), bagian air minum dihapus, online di GitHub Pages |
 | v2.7 | 5 Des 2026 | Akun sungguhan (Supabase, email + password), data tersinkron ke akun & sama di semua perangkat, tetap jalan offline, mode tanpa akun |
 | v2.8 | 5 Des 2026 | Menu Pengaturan (Akun, Program latihan, Data); jadwal & latihan bisa diedit (berlaku mulai hari ini, XP lama tetap); Bantu hitung XP (durasi atau set & rep × RPE); impor/ekspor program JSON; nomor versi tampil |
+| v2.9 | 6 Des 2026 | Profil (data diri, riwayat berat, BMI kategori Kemenkes, target), pengingat "hari menimbang" tiap 7 hari, favicon di tab browser |
