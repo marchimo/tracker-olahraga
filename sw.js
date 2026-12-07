@@ -1,7 +1,7 @@
 /* Service worker: membuat aplikasi bisa di-install dan tetap terbuka saat offline.
    Strategi "jaringan dulu": kalau online selalu ambil versi terbaru, kalau offline pakai salinan terakhir.
    Data latihan TIDAK disimpan di sini (tetap di localStorage). */
-const CACHE = 'levelup-v5';
+const CACHE = 'levelup-v6';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 // Library Supabase (versi dikunci) juga disimpan supaya aplikasi tetap terbuka saat offline.
 const LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@';

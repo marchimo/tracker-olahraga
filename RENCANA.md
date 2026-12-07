@@ -129,3 +129,4 @@ Lainnya:
 | v2.8 | 5 Des 2026 | Menu Pengaturan (Akun, Program latihan, Data); jadwal & latihan bisa diedit (berlaku mulai hari ini, XP lama tetap); Bantu hitung XP (durasi atau set & rep × RPE); impor/ekspor program JSON; nomor versi tampil |
 | v2.9 | 6 Des 2026 | Profil (data diri, riwayat berat, BMI kategori Kemenkes, target), pengingat "hari menimbang" tiap 7 hari, favicon di tab browser |
 | v3.0 | 6 Des 2026 | Menu Diet (desktop): target kalori otomatis dari Profil, catatan makan 1–3 + snack + protein opsional, air minum, anatomi "gelas kalori", ringkasan minggu; tanpa XP |
+| v3.1 | 7 Des 2026 | Tabungan cheat meal di menu Diet: selisih target − dimakan dijumlah Senin–Minggu (lewat target mengurangi), batas minimal/maksimal bisa diatur, tombol "Jadikan cheat meal" menaikkan batas hari itu; tanpa XP |

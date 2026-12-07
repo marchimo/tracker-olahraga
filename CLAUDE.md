@@ -98,6 +98,12 @@ Itu data uji coba, bukan data asli pengguna. Untuk menguji PWA/service worker pe
   garis putus-putus = target; hijau ≤ target, kuning ≤ TDEE, merah di atasnya.
 - Tampilan HP (quest di atas anatomi, catatan makan di atas anatomi) BELUM dikerjakan — urutan sudah disepakati di RENCANA.
 
+## Tabungan cheat meal (v3.1)
+- Dihitung dari catatan makan, tidak disimpan: `cheatBank(date)` = tabungan pada AWAL hari itu (Senin s/d kemarin), tiap hari
+  `target − kkal`, dijepit 0..maks; hari dengan kkal < setengah target dilewati. Mulai 0 tiap Senin, sisa tidak dibawa.
+- Field baru: `days[date].cheat = true` (ikut `prune()`), `log.body.cheatMin` / `cheatMax` (bawaan 300 / 1000, dicek `checkBody`).
+- `goalFor(date)` = target + tabungan di hari cheat meal; dipakai anatomi Diet, total makan, dan "Minggu ini" (sel ungu 🍔).
+
 ## Isi aplikasi
 - Kiri: peta anatomi depan & belakang, 12 kelompok otot dengan level masing-masing.
 - Kanan: HUD level/gelar/streak, quest harian sesuai jadwal mingguan (`SCH`), Mading Quest opsional (`BOARD`)

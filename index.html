@@ -208,6 +208,14 @@ body:not(.diet) .diet-only{display:none!important}
 .meal.mh{font-size:11px;color:var(--mute);font-weight:600;margin-bottom:2px}
 .meal .ml{font-size:13px;font-weight:700;color:var(--mute)}
 .bar.over>i{background:linear-gradient(90deg,var(--hot),#f87171)}
+.wd.cheat{background:rgba(167,139,250,.22)}
+.bar.cheat{position:relative;overflow:visible}
+.bar.cheat>i{background:linear-gradient(90deg,#a78bfa,#c4b5fd)}
+.bar.cheat>u{position:absolute;top:-3px;bottom:-3px;width:2px;background:#e5e7eb;opacity:.7}
+.crow{display:flex;gap:8px;font-size:13px;padding:4px 0;border-bottom:1px dashed var(--line)}
+.crow:last-child{border-bottom:0}
+.crow .dl{min-width:96px}
+.crow .dv{margin-left:auto;font-weight:700}
 .stat.tgt{background:rgba(74,222,128,.12);border:1px solid var(--acc)}
 .stat.tgt b{color:var(--acc)}
 .cups{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin:6px 0}
@@ -258,6 +266,7 @@ body:not(.diet) .diet-only{display:none!important}
     <section class="panel" id="dtarget"></section>
     <section class="panel" id="dfood"></section>
     <section class="panel" id="ddrink"></section>
+    <section class="panel" id="dcheat"></section>
     <section class="panel" id="dweek"></section>
   </main>
 </div>
@@ -427,7 +436,7 @@ function prune(){
   if (progOf(LOG)) out.program = LOG.program;   // program latihan buatan pengguna (field baru v2.8)
   if (bodyOf(LOG)) out.body = LOG.body;         // profil tubuh & riwayat berat (field baru v2.9)
   for (const [k,d] of Object.entries(LOG.days)){
-    if (Object.values(d.done||{}).some(Boolean) || d.pushups>0 || d.water>0 || d.steps>0 || hasExtra(d) || hasFood(d) || d.drink>0) out.days[k] = d;   // hasFood/drink: catatan Diet (v3.0)
+    if (Object.values(d.done||{}).some(Boolean) || d.pushups>0 || d.water>0 || d.steps>0 || hasExtra(d) || hasFood(d) || d.drink>0 || d.cheat) out.days[k] = d;   // hasFood/drink: catatan Diet (v3.0), cheat: tanda cheat meal (v3.1)
   }
   return out;
 }
@@ -1275,6 +1284,38 @@ function dietCalc(date){
   if (goal[2] < 0 && target < floor){ target = floor; floored = true; }
   return {bmr:Math.round(bmr), tdee:Math.round(tdee), target:Math.round(target/10)*10, floored, act, goal, w, age};
 }
+
+/* ---------- tabungan cheat meal (v3.1) ----------
+   Setiap hari yang dicatat: target − dimakan masuk tabungan (lewat target = mengurangi).
+   Periode Senin–Minggu, mulai 0 lagi tiap Senin, sisa tidak dibawa. Tabungan selalu di antara 0 dan batas maksimal.
+   Hari dengan total < setengah target tidak dihitung (kemungkinan belum lengkap dicatat).
+   Field baru: days[date].cheat = true (hari cheat meal), LOG.body.cheatMin / cheatMax (batas, opsional). */
+const CHEAT_MIN = 300, CHEAT_MAX = 1000;
+function cheatLimits(){
+  const b = bodyOf(LOG) || {}, ok = v => typeof v === 'number' && isFinite(v) && v >= 0;
+  const max = ok(b.cheatMax) ? b.cheatMax : CHEAT_MAX;
+  return {min:Math.min(ok(b.cheatMin) ? b.cheatMin : CHEAT_MIN, max), max};
+}
+// tabungan pada AWAL hari `date` (hari itu sendiri belum dihitung) + rincian hari-hari sebelumnya di minggu itu
+function cheatBank(date){
+  const {max} = cheatLimits(), rows = []; let bank = 0;
+  for (let dt = mondayOf(date); dt < date; dt = addDays(dt,1)){
+    const d = LOG.days[dt], k = kcalOf(d), c = dietCalc(dt);
+    if (!k || c.missing) continue;
+    if (k < c.target/2){ rows.push({dt, k, skip:true, bank}); continue; }
+    const delta = c.target - k;
+    bank = Math.max(0, Math.min(max, bank + delta));
+    rows.push({dt, k, delta, bank, cheat:!!(d && d.cheat)});
+  }
+  return {bank, rows};
+}
+// target yang berlaku: di hari cheat meal = target + tabungan
+function goalFor(date, c){
+  c = c || dietCalc(date);
+  if (c.missing) return {target:0, allow:0, cheat:false};
+  const cheat = !!(LOG.days[date] && LOG.days[date].cheat), allow = cheat ? cheatBank(date).bank : 0;
+  return {target:c.target + allow, base:c.target, allow, cheat};
+}
 function setMode(m){
   if (SET.open){ closeSettings(); if (SET.open) return; }
   S.mode = m;
@@ -1314,17 +1355,18 @@ function renderDietLeft(){
       h('div',{class:'sub',style:'text-align:center'}, 'Lengkapi Profil untuk melihat target.'));
     return;
   }
-  const hgt = H * Math.min(kcal, c.tdee) / c.tdee, ty = D_BOT - H * c.target / c.tdee;
-  const st = kcal <= c.target ? ['g','Sesuai target', kcal ? 'Sisa '+fmtK(c.target-kcal)+' kkal ke target' : 'Belum ada makanan dicatat']
-           : kcal <= c.tdee ? ['y','Lewat target', fmtK(kcal-c.target)+' kkal di atas target, masih di bawah kebutuhan']
-           : ['o','Lewat kebutuhan', '+'+fmtK(kcal-c.tdee)+' kkal di atas kebutuhan (TDEE)'];
+  const g = goalFor(S.date, c), T = g.target, tn = g.cheat ? 'batas cheat meal' : 'target';
+  const hgt = H * Math.min(kcal, c.tdee) / c.tdee, ty = Math.max(D_TOP, D_BOT - H * T / c.tdee);
+  const st = kcal <= T ? ['g', g.cheat ? '🍔 Cheat meal, masih aman' : 'Sesuai target', kcal ? 'Sisa '+fmtK(T-kcal)+' kkal ke '+tn : 'Belum ada makanan dicatat']
+           : kcal <= c.tdee ? ['y','Lewat '+tn, fmtK(kcal-T)+' kkal di atas '+tn+', masih di bawah kebutuhan']
+           : ['o', g.cheat ? 'Lewat '+tn : 'Lewat kebutuhan', g.cheat ? fmtK(kcal-T)+' kkal di atas '+tn : '+'+fmtK(kcal-c.tdee)+' kkal di atas kebutuhan (TDEE)'];
   DSV.lv.setAttribute('y', D_BOT - hgt); DSV.lv.setAttribute('height', hgt);
   DSV.lv.setAttribute('fill', st[0]==='g' ? 'var(--acc)' : st[0]==='y' ? 'var(--acc2)' : '#f87171');
   DSV.out.classList.toggle('over', kcal > c.tdee);
   DSV.line.style.display = ''; DSV.line.setAttribute('y1', ty); DSV.line.setAttribute('y2', ty);
-  DSV.lt.setAttribute('y', ty - 4); DSV.lt.textContent = 'target '+fmtK(c.target);
+  DSV.lt.setAttribute('y', ty === D_TOP ? ty + 12 : ty - 4); DSV.lt.textContent = (g.cheat ? '🍔 batas ' : 'target ')+fmtK(T);
   el.replaceChildren(
-    h('div',{class:'big',style:'font-size:34px'}, fmtK(kcal), h('small',{class:'sub',style:'font-size:14px'},' / '+fmtK(c.target)+' kkal')),
+    h('div',{class:'big',style:'font-size:34px'}, fmtK(kcal), h('small',{class:'sub',style:'font-size:14px'},' / '+fmtK(T)+' kkal')),
     h('div',{style:'text-align:center'}, h('span',{class:'chip '+st[0]}, st[1])),
     h('div',{class:'sub',style:'text-align:center;margin-top:6px'}, st[2]),
     h('div',{class:'legend',style:'justify-content:center;margin-top:10px'},
@@ -1370,7 +1412,7 @@ function renderDiet(){
   const food = () => { if (!d.food || typeof d.food !== 'object') d.food = {}; return d.food; };
   const totalBox = h('div',{});
   const paintTotal = () => {
-    const kcal = kcalOf(d), prot = protOf(d), tgt = c.missing ? 0 : c.target;
+    const kcal = kcalOf(d), prot = protOf(d), gl = goalFor(date, c), tgt = gl.target;
     const over = tgt && kcal > tgt;
     totalBox.replaceChildren(
       h('div',{class:'row',style:'align-items:baseline;margin-top:12px'},
@@ -1378,8 +1420,9 @@ function renderDiet(){
         h('span',{style:'flex:1'}),
         tgt ? h('span',{style:'font-weight:700;color:'+(over?'var(--hot)':'var(--acc)')}, over ? 'lebih '+fmtK(kcal-tgt)+' kkal' : 'sisa '+fmtK(tgt-kcal)+' kkal') : ''),
       tgt ? h('div',{class:'bar'+(over?' over':'')}, h('i',{style:'width:'+Math.min(100, Math.round(kcal/tgt*100))+'%'})) : '',
+      gl.cheat ? h('div',{class:'sub',style:'margin-top:6px;font-size:12px'}, '🍔 Hari cheat meal: target '+fmtK(gl.base)+' + tabungan '+fmtK(gl.allow)+' kkal.') : '',
       h('div',{class:'sub',style:'margin-top:6px;font-size:12px'}, prot ? 'Protein hari ini: '+fmtDec(prot)+' g' : 'Protein belum diisi (opsional)'));
-    renderDietLeft(); if ($('#dweek').childElementCount) renderDietWeek();
+    renderDietLeft(); if ($('#dweek').childElementCount){ renderDietCheat(); renderDietWeek(); }
   };
   // satu baris isian. get() mengembalikan objek entri (dibuat kalau perlu), drop() menghapusnya kalau kosong
   const row = (label, get, peek, drop, delBtn) => {
@@ -1430,28 +1473,83 @@ function renderDiet(){
       h('button',{class:'btn',onclick:()=>setW(w-1)},'−1 gelas'),
       h('button',{class:'btn blue',onclick:()=>setW(w+1)},'+1 gelas')));
 
+  renderDietCheat();
   renderDietWeek();
+}
+const CHEAT_UI = {rinci:false, atur:false};   // bagian lipat yang sedang terbuka (tetap terbuka saat dirender ulang)
+function renderDietCheat(){
+  const el = $('#dcheat'); if (!el) return;
+  const date = S.date, c = dietCalc(date), d = LOG.days[date] || {}, hr = date === TODAY ? 'hari ini' : 'tanggal ini';
+  const fold = (key, label, ...kids) => { const x = h('details',{style:'margin-top:8px'}, h('summary',{class:'sub',style:'cursor:pointer'}, label), ...kids);
+    x.open = CHEAT_UI[key]; x.addEventListener('toggle', ()=>{ CHEAT_UI[key] = x.open; }); return x; };
+  el.replaceChildren(h('h2',{},'🍔 Tabungan cheat meal'));
+  if (c.missing){ el.append(h('div',{class:'sub'},'Lengkapi Profil dulu supaya target harian bisa dihitung.')); return; }
+  const lim = cheatLimits(), {bank, rows} = cheatBank(date), isCheat = !!d.cheat, open = bank >= lim.min && bank > 0;
+  const setCheat = on => { const dd = getDay(date); if (on) dd.cheat = true; else delete dd.cheat; save(); render(); };
+  const pct = v => lim.max ? Math.min(100, Math.round(v/lim.max*100)) : 0;
+  el.append(
+    h('div',{class:'row',style:'align-items:baseline'},
+      h('b',{style:'font-size:30px'}, fmtK(bank)), h('span',{class:'sub'},' kkal tersimpan'),
+      h('span',{style:'flex:1'}), h('span',{class:'sub',style:'font-size:12px'}, 'dari maks '+fmtK(lim.max))),
+    h('div',{class:'bar thick cheat'}, h('i',{style:'width:'+pct(bank)+'%'}), lim.min > 0 ? h('u',{style:'left:'+pct(lim.min)+'%',title:'minimal '+fmtK(lim.min)}) : ''),
+    h('div',{class:'sub',style:'font-size:12px'}, 'Garis tegak = minimal '+fmtK(lim.min)+' kkal supaya cheat meal terbuka.'));
+  const T = c.target + bank, k = kcalOf(d);
+  if (isCheat){
+    el.append(h('div',{class:'info'},
+      h('div',{}, h('span',{class:'chip g'},'🍔 Hari cheat meal')),
+      h('div',{style:'margin-top:6px'}, 'Batas '+hr+': target '+fmtK(c.target)+' + tabungan '+fmtK(bank)+' = ', h('b',{}, fmtK(T)+' kkal')),
+      h('div',{class:'sub',style:'margin-top:2px'}, k ? (k <= T ? 'Sudah dimakan '+fmtK(k)+' → sisa '+fmtK(T-k)+' kkal.' : 'Sudah dimakan '+fmtK(k)+' → lewat '+fmtK(k-T)+' kkal dari batas.') : 'Catat makanannya di atas seperti biasa.')),
+      h('div',{class:'acct-btns'}, h('button',{class:'btn',onclick:()=>setCheat(false)},'Batalkan tanda cheat meal')));
+  } else if (open){
+    el.append(h('div',{class:'info'},
+      h('div',{}, h('span',{class:'chip g'},'Terbuka')),
+      h('div',{style:'margin-top:6px'}, 'Kalau '+hr+' cheat meal, kamu boleh makan sampai ', h('b',{}, fmtK(T)+' kkal'), ' (target '+fmtK(c.target)+' + tabungan '+fmtK(bank)+').')),
+      h('div',{class:'acct-btns'}, h('button',{class:'btn purple',onclick:()=>setCheat(true)},'🍔 Jadikan '+hr+' cheat meal')));
+  } else {
+    el.append(h('div',{class:'info'},
+      h('div',{}, h('span',{class:'chip y'},'Belum terbuka')),
+      h('div',{style:'margin-top:6px'}, rows.length ? 'Kumpulkan minimal '+fmtK(lim.min)+' kkal dulu — kurang '+fmtK(lim.min-bank)+' kkal lagi.' : 'Tabungan minggu ini mulai dari 0. Makan di bawah target, selisihnya masuk ke sini.')));
+  }
+  // rincian per hari
+  const DS = dt => DOWS[parse(dt).getDay()].slice(0,3)+' '+parse(dt).getDate();
+  const list = rows.map(r => h('div',{class:'crow'},
+    h('span',{class:'dl'}, DS(r.dt), r.cheat ? ' 🍔' : ''), h('span',{class:'sub'}, fmtK(r.k)+' kkal'),
+    r.skip ? h('span',{class:'dv sub',style:'font-weight:400'},'belum lengkap, tidak dihitung')
+           : h('span',{class:'dv',style:'color:'+(r.delta >= 0 ? 'var(--acc)' : 'var(--hot)')}, (r.delta >= 0 ? '+' : '−')+fmtK(Math.abs(r.delta)), h('span',{class:'sub',style:'font-weight:400'},' → '+fmtK(r.bank)))));
+  if (rows.length) el.append(fold('rinci', 'Rincian minggu ini ('+rows.length+' hari)', h('div',{style:'margin-top:6px'}, list)));
+  // atur batas
+  const num = (key, cur, lo, hi) => { const i = h('input',{class:'field sm',type:'number',inputmode:'numeric',min:String(lo),max:String(hi),step:'50',value:String(cur)});
+    i.addEventListener('change', ()=>{ const v = Math.round(numIn(i.value)); const nb = clone(bodyOf(LOG) || {});
+      if (i.value.trim() && isFinite(v)) nb[key] = Math.max(lo, Math.min(hi, v)); else delete nb[key];
+      LOG.body = nb; save(); render(); }); return i; };
+  el.append(fold('atur', 'Atur batas tabungan',
+    h('div',{class:'grid2',style:'margin-top:8px'},
+      h('div',{}, h('label',{class:'lb'},'Minimal (kkal)'), num('cheatMin', lim.min, 0, 3000)),
+      h('div',{}, h('label',{class:'lb'},'Maksimal (kkal)'), num('cheatMax', lim.max, 100, 3000))),
+    h('div',{class:'sub',style:'font-size:12px'},'Minimal = tabungan yang harus terkumpul sebelum boleh cheat meal. Maksimal = tabungan tidak bisa lebih dari ini.')));
+  el.append(h('div',{class:'sub',style:'margin-top:8px;font-size:12px'},
+    'Hari yang sedang dibuka baru masuk tabungan besoknya. Hari dengan total di bawah setengah target tidak dihitung (mungkin belum lengkap dicatat). Tabungan mulai 0 lagi setiap Senin.'));
 }
 function renderDietWeek(){
   const date = S.date;
   const mon = mondayOf(date); let n = 0, sum = 0, ok = 0, wn = 0, wsum = 0;
   const cells = [];
   for (let i=0;i<7;i++){
-    const dt = addDays(mon,i), dd = LOG.days[dt], k = kcalOf(dd), cc = dietCalc(dt);
-    if (k > 0){ n++; sum += k; if (!cc.missing && k <= cc.target) ok++; }
+    const dt = addDays(mon,i), dd = LOG.days[dt], k = kcalOf(dd), cc = dietCalc(dt), gl = goalFor(dt, cc);
+    if (k > 0){ n++; sum += k; if (!cc.missing && k <= gl.target) ok++; }
     if (dd && dd.drink > 0){ wn++; wsum += dd.drink; }
-    const cls = k > 0 && !cc.missing ? (k <= cc.target ? ' full' : ' over') : '';
+    const cls = gl.cheat ? ' cheat' : k > 0 && !cc.missing ? (k <= gl.target ? ' full' : ' over') : '';
     cells.push(h('div',{class:'wd'+cls+(dt===date?' cur':''),onclick:()=>{ S.date = dt; render(); }},
-      DOWS[parse(dt).getDay()].slice(0,3), h('b',{}, parse(dt).getDate()), h('span',{class:'sub'}, k ? fmtK(k) : '–')));
+      DOWS[parse(dt).getDay()].slice(0,3), h('b',{}, parse(dt).getDate()), h('span',{class:'sub'}, (gl.cheat ? '🍔 ' : '')+(k ? fmtK(k) : '–'))));
   }
   $('#dweek').replaceChildren(h('h2',{},'📅 Minggu ini'), h('div',{class:'week'}, cells),
     h('div',{class:'sub',style:'margin-top:8px'}, n ? 'Rata-rata '+fmtK(sum/n)+' kkal/hari · sesuai target '+ok+' dari '+n+' hari dicatat' : 'Belum ada makanan dicatat minggu ini.'),
     wn ? h('div',{class:'sub',style:'margin-top:2px'}, '💧 Rata-rata '+fmtDec(wsum/wn)+' gelas/hari ('+wn+' hari diisi)') : '',
-    h('div',{class:'sub',style:'margin-top:2px;font-size:12px'}, 'Hijau = sesuai target, oranye = lewat target. Catatan Diet tidak memberi XP.'));
+    h('div',{class:'sub',style:'margin-top:2px;font-size:12px'}, 'Hijau = sesuai target, oranye = lewat target, ungu 🍔 = cheat meal. Catatan Diet tidak memberi XP.'));
 }
 
 /* ---------- halaman Pengaturan ---------- */
-const APP_VERSION = '3.0';
+const APP_VERSION = '3.1';
 const DAY_KEYS = ['minggu','senin','selasa','rabu','kamis','jumat','sabtu'];
 const RPE = ['', 'Sangat ringan, hampir tanpa usaha', 'Ringan, bisa ngobrol santai', 'Ringan, napas sedikit naik',
   'Sedang, mulai berkeringat', 'Sedang, masih bisa bicara kalimat pendek', 'Agak berat, bicara mulai sulit',
@@ -1613,7 +1711,7 @@ function profileView(el){
 function checkBody(b){
   const bad = msg => { throw new Error('Profil di file ini rusak: '+msg); };
   if (typeof b !== 'object' || Array.isArray(b)) bad('bentuknya tidak dikenali.');
-  for (const k of ['height','target']) if (b[k] != null && (typeof b[k] !== 'number' || !isFinite(b[k]))) bad(k+' bukan angka.');
+  for (const k of ['height','target','cheatMin','cheatMax']) if (b[k] != null && (typeof b[k] !== 'number' || !isFinite(b[k]))) bad(k+' bukan angka.');
   if (b.weights != null){
     if (typeof b.weights !== 'object' || Array.isArray(b.weights)) bad('riwayat berat tidak dikenali.');
     for (const [k,v] of Object.entries(b.weights)) if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || typeof v !== 'number' || !isFinite(v)) bad('catatan berat "'+k+'" tidak dikenali.');
